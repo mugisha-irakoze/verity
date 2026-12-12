@@ -154,6 +154,7 @@
     <ClCompile Include="Helper.cpp" />
     <ClCompile Include="Income.cpp" />
     <ClCompile Include="IncomeController.cpp" />
+    <ClCompile Include="IncomeView.cpp" />
     <ClCompile Include="TransactionController.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Menu.cpp" />
@@ -175,6 +176,7 @@
     <ClInclude Include="Helper.h" />
     <ClInclude Include="Income.h" />
     <ClInclude Include="IncomeController.h" />
+    <ClInclude Include="IncomeView.h" />
     <ClInclude Include="Labels.h" />
     <ClInclude Include="TransactionController.h" />
     <ClInclude Include="Menu.h" />

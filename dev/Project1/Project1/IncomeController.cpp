@@ -4,6 +4,7 @@
 #include "Helper.h"
 #include <iostream>
 #include "Labels.h"
+#include "IncomeView.h"
 
 IncomeController::IncomeController(std::vector<Transaction*>& transactions, User*& activeUser) :
 	TransactionController(transactions, activeUser)
@@ -15,35 +16,19 @@ void IncomeController::RecordIncome()
 	if (_activeUser == nullptr) return; // validate session for safety
 
 	// Get User to Input the transaction details
-	std::string transactionName = Console::PromptText("Income Name", true, 2, 50);
-	std::string transactionDescription = Console::PromptText("Income Description", true, 10, 255);
-	long long amount = Console::PromptMoneyCents("Amount");
-	std::string source = Console::PromptText(
-		"Income Source", true, 2, 100
-	);
-
-	int choice = Console::PromptChoice(
-		"Income Category", Labels::IncomeCategories, false
-	);
-	// convert the choice to expected IncomeCategory enum
-	IncomeCategory category = static_cast<IncomeCategory>(choice - 1);
-
-	// Get User choose to make the transaction recurring or not
-	bool isRecurring = Console::PromptConfirm(
-		"Is this a monthly recurring income?"
-	);
+	const auto input = IncomeView::PromptIncome();
 
 	// create a transaction on the heap using the constructor
 	Income* income = new Income(
 		_activeUser->UserID(),
-		transactionName,
-		transactionDescription,
-		amount,
-		category,
-		source
+		input.name,
+		input.description,
+		input.amount,
+		input.category,
+		input.source
 	);
 
-	income->Recurring(isRecurring);
+	income->Recurring(input.isRecurring);
 
 	// push the income in the transactions vector
 	_transactions.push_back(income);
@@ -147,38 +132,8 @@ void IncomeController::UpdateIncome()
 	);
 
 	// Collect updated values
-	std::string transactionName = Console::PromptText(
-		"Update income name", true, 2, 50
-	);
 
-	std::string transactionDescription = Console::PromptText(
-		"Update income description", true, 10, 255
-	);
-
-	long long amount = Console::PromptMoneyCents(
-		"Update amount"
-	);
-
-	std::string source = Console::PromptText(
-		"Update income source", true, 2, 100
-	);
-
-	const int categoryChoice = Console::PromptChoice(
-		"Update income category", Labels::IncomeCategories, false
-	);
-
-	if (categoryChoice < 1 ||
-		static_cast<std::size_t>(categoryChoice) > Labels::IncomeCategories.size())
-		return;
-
-	IncomeCategory category =
-		static_cast<IncomeCategory>(categoryChoice - 1);
-
-	bool isRecurring = Console::PromptConfirm(
-		selected->IsRecurring()
-		? "Keep this as a monthly recurring income?"
-		: "Set this as a monthly recurring income?"
-	);
+	const auto input = IncomeView::PromptIncome();
 
 	// Confirm changes before modifying the object
 	if (!Console::PromptConfirm("Save changes to this income?"))
@@ -187,12 +142,12 @@ void IncomeController::UpdateIncome()
 		return;
 	}
 
-	selected->TransactionName(transactionName);
-	selected->TransactionDescription(transactionDescription);
-	selected->Amount(amount);
-	selected->Source(source);
-	selected->Category(category);
-	selected->Recurring(isRecurring);
+	selected->TransactionName(input.name);
+	selected->TransactionDescription(input.description);
+	selected->Amount(input.amount);
+	selected->Source(input.source);
+	selected->Category(input.category);
+	selected->Recurring(input.isRecurring);
 
 	Console::PrintSuccess("Income updated successfully.");
 }
