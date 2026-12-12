@@ -1,5 +1,6 @@
 #pragma once
 #include "TransactionController.h"
+#include "Income.h"
 class IncomeController :
     public TransactionController
 {
@@ -9,6 +10,8 @@ public:
     void RecordIncome();
 
     void ViewIncomes();
+
+    Income* SelectIncome(const std::string& title) const;
 
     void UpdateIncome();
 

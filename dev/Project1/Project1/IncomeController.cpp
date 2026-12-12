@@ -57,12 +57,8 @@ void IncomeController::ViewIncomes()
 		) << '\n';
 }
 
-void IncomeController::UpdateIncome()
+Income* IncomeController::SelectIncome(const std::string& title) const
 {
-	if (_activeUser == nullptr) return;
-
-	Console::PrintHeader("Verity - Update Income");
-
 	const TransactionStats stats = GetTransactionStats();
 
 	const auto& incomes = stats.income.transactions;
@@ -95,24 +91,32 @@ void IncomeController::UpdateIncome()
 
 	if (eligibleIncomes.empty())
 	{
-		Console::PrintInfo("You have no eligible incomes to update.");
+		Console::PrintInfo("You have no completed incomes");
 		return;
 	}
 
 	// Select income
 	const int choice = Console::PromptChoice(
-		"Choose an income to update", options, false
+		title, options, false
 	);
 
 	if (choice < 1 ||
 		static_cast<std::size_t>(choice) > eligibleIncomes.size())
 		return;
 
-	Income* selected = eligibleIncomes[choice - 1];
+	return eligibleIncomes[choice - 1];
+}
+
+void IncomeController::UpdateIncome()
+{
+	if (_activeUser == nullptr) return;
+
+	Console::PrintHeader("Verity - Update Income");
+
+	Income* selected = SelectIncome("Choose an income to update");
 
 	// Display existing income details
 	Console::PrintHeader("Current Income Details");
-
 	Console::PrintTable(
 		{ "Field", "Current Value" },
 		{
@@ -177,6 +181,5 @@ void IncomeController::DeleteIncome()
 	}
 
 	incomes.erase(incomes.begin() + choice - 1);
-
 	Console::PrintSuccess("Income deleted successfully.");
 }
