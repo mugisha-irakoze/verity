@@ -3,6 +3,7 @@
 #include "Console.h"
 #include "Helper.h"
 #include <iostream>
+#include "Labels.h"
 
 IncomeController::IncomeController(std::vector<Transaction*>& transactions, User*& activeUser) :
 	TransactionController(transactions, activeUser)
@@ -20,11 +21,9 @@ void IncomeController::RecordIncome()
 	std::string source = Console::PromptText(
 		"Income Source", true, 2, 100
 	);
-	// a vector of source as per defined IncomeSource enum
-	const std::vector<std::string> categories = { "Salary", "Business", "Investment", "Gift", "Freelance", "Refund", "Other" };
 
 	int choice = Console::PromptChoice(
-		"Income Category", categories, false
+		"Income Category", Labels::IncomeCategories, false
 	);
 	// convert the choice to expected IncomeCategory enum
 	IncomeCategory category = static_cast<IncomeCategory>(choice - 1);
@@ -127,16 +126,6 @@ void IncomeController::UpdateIncome()
 
 	Income* selected = eligibleIncomes[choice - 1];
 
-	const std::vector<std::string> categories = {
-		"Salary",
-		"Business",
-		"Investment",
-		"Gift",
-		"Freelance",
-		"Refund",
-		"Other"
-	};
-
 	// Display existing income details
 	Console::PrintHeader("Current Income Details");
 
@@ -148,7 +137,7 @@ void IncomeController::UpdateIncome()
 			{"Description", selected->TransactionDescription()},
 			{"Amount", Helper::FormatCurrency(selected->Amount())},
 			{"Source", selected->source()},
-			{"Category", categories[
+			{"Category", Labels::IncomeCategories[
 				static_cast<std::size_t>(selected->Category())
 			]},
 			{"Recurring", selected->IsRecurring() ? "Yes" : "No"},
@@ -175,11 +164,11 @@ void IncomeController::UpdateIncome()
 	);
 
 	const int categoryChoice = Console::PromptChoice(
-		"Update income category", categories, false
+		"Update income category", Labels::IncomeCategories, false
 	);
 
 	if (categoryChoice < 1 ||
-		static_cast<std::size_t>(categoryChoice) > categories.size())
+		static_cast<std::size_t>(categoryChoice) > Labels::IncomeCategories.size())
 		return;
 
 	IncomeCategory category =

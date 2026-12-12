@@ -4,6 +4,7 @@
 #include "Helper.h"
 #include <iostream>
 #include "BudgetRules.h"
+#include "Labels.h"
 
 ExpenseController::ExpenseController(std::vector<Transaction*>& transactions, User*& activeUser) :
 	TransactionController(transactions, activeUser)
@@ -24,21 +25,7 @@ void ExpenseController::RecordExpense(const BudgetStats& stats)
 		"Payee / Merchant", true, 2, 100
 	);
 
-	// expense categories as per the enum
-	const std::vector<std::string> categories = {
-		"Food",
-		"Housing",
-		"Transportation",
-		"Utilities",
-		"Education",
-		"Healthcare",
-		"Entertainment",
-		"Shopping",
-		"Subscriptions",
-		"Other"
-	};
-
-	int choice = Console::PromptChoice("Expense Category", categories, false);
+	int choice = Console::PromptChoice("Expense Category", Labels::ExpenseCategories, false);
 
 	// convert the choice int to expected ExpenseCategory enum type
 	ExpenseCategory category = static_cast<ExpenseCategory>(choice - 1);
@@ -114,7 +101,7 @@ void ExpenseController::RecordExpense(const BudgetStats& stats)
 			{"Name", transactionName},
 			{"Description", transactionDescription},
 			{"Payee", payee},
-			{"Category", categories[choice - 1]},
+			{"Category", Labels::ExpenseCategories[choice - 1]},
 			{"Amount", Helper::FormatCurrency(amount)},
 			{"Recurring", isRecurring ? "Yes" : "No"}
 		}
@@ -219,19 +206,6 @@ void ExpenseController::UpdateExpense()
 
 	Expense* selected = eligibleExpenses[choice - 1];
 
-	const std::vector<std::string> categories = {
-		"Food",
-		"Housing",
-		"Transportation",
-		"Utilities",
-		"Education",
-		"Healthcare",
-		"Entertainment",
-		"Shopping",
-		"Subscriptions",
-		"Other"
-	};
-
 	// Display existing income details
 	Console::PrintHeader("Current Expense Details");
 
@@ -243,7 +217,7 @@ void ExpenseController::UpdateExpense()
 			{"Description", selected->TransactionDescription()},
 			{"Amount", Helper::FormatCurrency(selected->Amount())},
 			{"Payee/Merchant", selected->Payee()},
-			{"Category", categories[
+			{"Category", Labels::ExpenseCategories[
 				static_cast<std::size_t>(selected->Category())
 			]},
 			{"Recurring", selected->IsRecurring() ? "Yes" : "No"},
@@ -270,11 +244,11 @@ void ExpenseController::UpdateExpense()
 	);
 
 	const int categoryChoice = Console::PromptChoice(
-		"Update expense category", categories, false
+		"Update expense category", Labels::ExpenseCategories, false
 	);
 
 	if (categoryChoice < 1 ||
-		static_cast<std::size_t>(categoryChoice) > categories.size())
+		static_cast<std::size_t>(categoryChoice) > Labels::ExpenseCategories.size())
 		return;
 
 	ExpenseCategory category =

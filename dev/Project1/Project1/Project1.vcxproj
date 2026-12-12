@@ -175,6 +175,7 @@
     <ClInclude Include="Helper.h" />
     <ClInclude Include="Income.h" />
     <ClInclude Include="IncomeController.h" />
+    <ClInclude Include="Labels.h" />
     <ClInclude Include="TransactionController.h" />
     <ClInclude Include="Menu.h" />
     <ClInclude Include="Transaction.h" />

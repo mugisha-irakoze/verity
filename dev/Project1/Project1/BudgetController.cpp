@@ -1,6 +1,7 @@
 #include "BudgetController.h"
 #include "Console.h"
 #include "Helper.h"
+#include "Labels.h"
 
 BudgetController::BudgetController(std::vector<Budget*>& budgets, User*& activeUser, std::vector<Transaction*>& transactions) :
 	_budgets(budgets), _activeUser(activeUser), _transactions(transactions)
@@ -32,19 +33,6 @@ Budget* BudgetController::SelectBudget(const std::string& title) const
 		return nullptr;
 	}
 
-	const std::vector<std::string> categories = {
-		"Food",
-		"Housing",
-		"Transportation",
-		"Utilities",
-		"Education",
-		"Healthcare",
-		"Entertainment",
-		"Shopping",
-		"Subscriptions",
-		"Other"
-	};
-
 	std::vector<std::string> options;
 	options.reserve(stats.Count());
 
@@ -52,8 +40,7 @@ Budget* BudgetController::SelectBudget(const std::string& title) const
 		Budget* budget = summary.budget;
 
 		options.push_back(
-			categories.at(static_cast<size_t>(
-				budget->Category())) + "-" + Helper::FormatCurrency(budget->Limit()) +
+			Labels::ToString(budget->Category()) + "-" + Helper::FormatCurrency(budget->Limit()) +
 			" (" + budget->StartDate() + " to " + budget->EndDate() + ")"
 		);
 	}
@@ -80,21 +67,6 @@ void BudgetController::ViewBudgets()
 
 	const std::string today = Helper::NowIsoTimestamp().substr(0, 10);
 
-	const std::vector<std::string> categories = {
-		"Food",
-		"Housing",
-		"Transportation",
-		"Utilities",
-		"Education",
-		"Healthcare",
-		"Entertainment",
-		"Shopping",
-		"Subscriptions",
-		"Other"
-	};
-
-	const std::vector<std::string> statuses = { "Upcoming","Active","Limit Reached","Exceeded","Expired" };
-
 	const std::vector<std::string> headers = {
 		"Category",
 		"Limit",
@@ -113,15 +85,15 @@ void BudgetController::ViewBudgets()
 		const std::string utilization = std::to_string(summary.Utilization()) + "%";
 
 		rows.push_back({
-			categories.at(static_cast<size_t>(summary.budget->Category())),
+			Labels::ToString(summary.budget->Category()),
 			Helper::FormatCurrency(summary.Limit()),
 			Helper::FormatCurrency(summary.spent),
 			Helper::FormatCurrency(summary.pending),
 			Helper::FormatCurrency(summary.Available()),
 			utilization,
-			statuses.at(static_cast<size_t>(
+			Labels::ToString(
 				summary.Status(today)
-			))
+			)
 			});
 
 	}
@@ -155,20 +127,7 @@ void BudgetController::CreateBudget()
 
 	std::string name = Console::PromptText("Budget name", true, 2, 20);
 
-	const std::vector<std::string> categories = {
-		"Food",
-		"Housing",
-		"Transportation",
-		"Utilities",
-		"Education",
-		"Healthcare",
-		"Entertainment",
-		"Shopping",
-		"Subscriptions",
-		"Other"
-	};
-
-	int categoryChoice = Console::PromptChoice("Choose a category", categories, false);
+	int categoryChoice = Console::PromptChoice("Choose a category", Labels::ExpenseCategories, false);
 
 	ExpenseCategory category = static_cast<ExpenseCategory>(categoryChoice - 1);
 
@@ -237,27 +196,6 @@ void BudgetController::DisplayBudgetDetails()
 			_transactions
 		);
 
-	const std::vector<std::string> categories = {
-		"Food",
-		"Housing",
-		"Transportation",
-		"Utilities",
-		"Education",
-		"Healthcare",
-		"Entertainment",
-		"Shopping",
-		"Subscriptions",
-		"Other"
-	};
-
-	const std::vector<std::string> statuses = {
-		"Upcoming",
-		"Active",
-		"Limit Reached",
-		"Exceeded",
-		"Expired"
-	};
-
 	const std::string today =
 		Helper::NowIsoTimestamp().substr(0, 10);
 
@@ -271,17 +209,17 @@ void BudgetController::DisplayBudgetDetails()
 			{"Budget ID", selected->BudgetID()},
 			{
 				"Category",
-				categories.at(static_cast<std::size_t>(
+				Labels::ToString(
 					selected->Category()
-				))
+				)
 			},
 			{"Start Date", selected->StartDate()},
 			{"End Date", selected->EndDate()},
 			{
 				"Status",
-				statuses.at(static_cast<std::size_t>(
+				Labels::ToString(
 					summary.Status(today)
-				))
+				)
 			},
 			{
 				"Budget Limit",
@@ -341,19 +279,6 @@ void BudgetController::UpdateBudget()
 	Budget* selected = SelectBudget("Select a budget to update");
 	if (selected == nullptr) return;
 
-	const std::vector<std::string> categories = {
-		"Food",
-		"Housing",
-		"Transportation",
-		"Utilities",
-		"Education",
-		"Healthcare",
-		"Entertainment",
-		"Shopping",
-		"Subscriptions",
-		"Other"
-	};
-
 	const BudgetSummary current = BudgetRules::AggregateBudget(selected, _transactions);
 
 	// Display current budget's information
@@ -361,7 +286,7 @@ void BudgetController::UpdateBudget()
 	Console::PrintTable(
 		{ "Field", "Current Value" },
 		{
-			{"Category", categories.at(static_cast<size_t>(selected->Category()))},
+			{"Category", Labels::ToString(selected->Category())},
 			{"Limit", Helper::FormatCurrency(selected->Limit())},
 			{"Commited", Helper::FormatCurrency(current.Committed())},
 			{"Start Date", selected->StartDate()},
@@ -369,7 +294,7 @@ void BudgetController::UpdateBudget()
 		}
 	);
 	const std::string name = Console::PromptText("Updated Budget name", true, 2, 20);
-	const int choice = Console::PromptChoice("Update Budget Category", categories, false);
+	const int choice = Console::PromptChoice("Update Budget Category", Labels::ExpenseCategories, false);
 
 	const ExpenseCategory category = static_cast<ExpenseCategory>(choice - 1);
 

@@ -161,5 +161,8 @@
     <ClInclude Include="AuthView.h">
       <Filter>Header Files\views</Filter>
     </ClInclude>
+    <ClInclude Include="Labels.h">
+      <Filter>Header Files\utils</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
