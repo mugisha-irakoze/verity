@@ -3,9 +3,8 @@
 #include "Console.h"
 #include "Helper.h"
 #include <iostream>
-#include "Labels.h"
 #include "IncomeView.h"
-
+#include "Labels.h"
 IncomeController::IncomeController(std::vector<Transaction*>& transactions, User*& activeUser) :
 	TransactionController(transactions, activeUser)
 {
