@@ -37,6 +37,12 @@
     <Filter Include="Header Files\types">
       <UniqueIdentifier>{8ab5ec81-bb10-4e99-805b-49adcc5e5a3a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\views">
+      <UniqueIdentifier>{cb729ff4-a36a-4df5-a264-12a5482edd5e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\views">
+      <UniqueIdentifier>{54508f87-b170-44fc-80ab-bbe62bdd4a55}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -93,6 +99,9 @@
     <ClCompile Include="BudgetRules.cpp">
       <Filter>Source Files\types</Filter>
     </ClCompile>
+    <ClCompile Include="AuthView.cpp">
+      <Filter>Source Files\views</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h">
@@ -148,6 +157,9 @@
     </ClInclude>
     <ClInclude Include="Menu.h">
       <Filter>Header Files\types</Filter>
+    </ClInclude>
+    <ClInclude Include="AuthView.h">
+      <Filter>Header Files\views</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

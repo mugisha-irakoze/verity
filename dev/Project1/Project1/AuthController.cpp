@@ -1,6 +1,7 @@
 #include "AuthController.h"
 #include "Console.h"
 #include "Helper.h"
+#include "AuthView.h"
 
 AuthController::AuthController(std::vector<User*>& users, User*& activeUser) :
 	_users(users), _activeUser(activeUser)
@@ -17,13 +18,11 @@ void AuthController::RegisterUser()
 	while (true)
 	{
 		// get info from the user
-		std::string fullName = Console::PromptText("Full Name");
-		std::string userEmail = Console::PromptEmail("Email");
-		std::string rawPassword = Console::PromptPassword("Password");
+		const auto input = AuthView::PromptRegistration();
 
 		// add the user to the users list after checking if the email is not in use by another user
-		if (GetUser(userEmail) == nullptr) {
-			_users.push_back(new User(fullName, userEmail, Helper::HashPassword(rawPassword)));
+		if (GetUser(input.email) == nullptr) {
+			_users.push_back(new User(input.fullName, input.email, Helper::HashPassword(input.password)));
 			Console::PrintSuccess("Registration Successful.");
 			return;
 		}
@@ -36,18 +35,16 @@ void AuthController::RegisterUser()
 void AuthController::LoginUser()
 {
 	// Get user details
-	std::string userEmail = Console::PromptEmail("Email");
-	std::string password = Console::PromptPassword("Password");
+	const auto input = AuthView::PromptLogin();
 
 	// Check if the users email exists in the users vector and the password matches
-	for (auto& user : _users)
-	{
-		if (userEmail == user->UserEmail() && Helper::VerifyPassword(password, user->Password())) {
-			// set the session
-			_activeUser = user;
-			Console::PrintSuccess("Logged In Successfully");
-			return;
-		}
+	const auto user = GetUser(input.email);
+
+	if (user != nullptr && Helper::VerifyPassword(input.password, user->Password())) {
+		// set the session
+		_activeUser = user;
+		Console::PrintSuccess("Logged In Successfully");
+		return;
 	}
 	// Error out incorrect credentials
 	Console::PrintError("Incorrect email/password.");
@@ -56,7 +53,7 @@ void AuthController::LoginUser()
 // A method that destroy the session by setting the _activeUser to nullptr
 void AuthController::Logout()
 {
-	if (Console::PromptConfirm("Are you sure you want to Log Out?")) {
+	if (AuthView::ConfirmLogout()) {
 		_activeUser = nullptr;
 		Console::PrintSuccess("Logged Out successfully");
 	}
