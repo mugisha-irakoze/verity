@@ -11,6 +11,7 @@ public:
 	void AddMember(const std::string& userEmail);
 	const std::string& AdminID() const;
 	const std::string& GroupName() const;
+	const std::string& GroupID() const;
 private:
 	std::string _groupId;
 	std::string _userId;

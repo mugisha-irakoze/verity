@@ -95,21 +95,10 @@ MenuAction Menu::StartMenu(User* _activeUser)
 		{
 			"Groups", MenuAction::None ,{
 				{"My Groups", MenuAction::ListMyGroups},
+				{"Record Group Transaction", MenuAction::RecordGroupTransaction},
 				{"Create Group", MenuAction::CreateGroup},
 				{"Add Member", MenuAction::AddMember},
 				{"Pending Invitations", MenuAction::PendingInvitations}
-			}
-		},
-		{
-			"My Account", MenuAction::None, {
-				{"View Profile", MenuAction::ViewProfile},
-				{"Change Password", MenuAction::ChangePassword},
-				{
-					"Preferences", MenuAction::None, {
-						{"Color Settings", MenuAction::ColorSetting},
-						{"Sound Settings", MenuAction::SoundSetting}
-					}
-				}
 			}
 		},
 		{"Logout", MenuAction::Logout},

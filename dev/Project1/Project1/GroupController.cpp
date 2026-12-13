@@ -40,6 +40,13 @@ int GroupController::SelectGroup(const std::string& title, const std::vector<Gro
 	return choice - 1;
 }
 
+Group* GroupController::SelectedGroup(const std::string& title, const std::vector<Group*>& selectFrom) const
+{
+	std::vector<Group*> myGroups = MyGroups();
+	const int index = SelectGroup(title, selectFrom);
+	return myGroups[index];
+}
+
 std::vector<Group*> GroupController::MyGroups() const
 {
 	if (_activeUser == nullptr) return {};

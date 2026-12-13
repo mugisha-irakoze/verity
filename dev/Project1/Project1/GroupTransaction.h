@@ -5,6 +5,7 @@ class GroupTransaction :
 {
 private:
     std::string _groupId;
+    std::vector<long long> _shares;
 public:
     GroupTransaction(
         const std::string& userId,
@@ -13,8 +14,10 @@ public:
         long long amount,
         ExpenseCategory category,
         const std::string& payee,
-        const std::string& groupId
+        const std::string& groupId,
+        const std::vector<long long>& shares
     );
     const std::string& GroupID() const;
+    const std::vector<long long>& Shares() const;
 };
 

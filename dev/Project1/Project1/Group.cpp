@@ -37,3 +37,8 @@ const std::string& Group::GroupName() const
 {
 	return _name;
 }
+
+const std::string& Group::GroupID() const
+{
+	return _groupId;
+}

@@ -36,15 +36,10 @@ enum class MenuAction {
 
 	// Groups
 	ListMyGroups,
+	RecordGroupTransaction,
 	CreateGroup,
 	AddMember,
 	PendingInvitations,
-
-	// Account
-	ViewProfile,
-	ChangePassword,
-	ColorSetting,
-	SoundSetting,
 
 	// sessions
 	Logout,

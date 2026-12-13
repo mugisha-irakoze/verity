@@ -108,6 +108,12 @@
     <ClCompile Include="GroupTransaction.cpp">
       <Filter>Source Files\models</Filter>
     </ClCompile>
+    <ClCompile Include="ExpenseView.cpp">
+      <Filter>Source Files\views</Filter>
+    </ClCompile>
+    <ClCompile Include="GroupTransactionController.cpp">
+      <Filter>Source Files\controllers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h">
@@ -175,6 +181,12 @@
     </ClInclude>
     <ClInclude Include="GroupTransaction.h">
       <Filter>Header Files\models</Filter>
+    </ClInclude>
+    <ClInclude Include="GroupTransactionController.h">
+      <Filter>Header Files\controllers</Filter>
+    </ClInclude>
+    <ClInclude Include="ExpenseView.h">
+      <Filter>Header Files\views</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

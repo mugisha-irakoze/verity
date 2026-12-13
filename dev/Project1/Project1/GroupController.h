@@ -17,6 +17,8 @@ public:
 
 	int SelectGroup(const std::string& title, const std::vector<Group*>& selectFrom) const;
 
+	Group* SelectedGroup(const std::string& title, const std::vector<Group*>& selectFrom) const;
+
 	std::vector<Group*> MyGroups() const;
 
 	void ShowMyGroups(const AuthController& authController) const;

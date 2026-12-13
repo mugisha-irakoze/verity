@@ -10,7 +10,8 @@ App::App() :
 	_transactionController(_transactions, _activeUser),
 	_expenseController(_transactions, _activeUser),
 	_budgetController(_budgets, _activeUser, _transactions),
-	_groupController(_groups, _activeUser)
+	_groupController(_groups, _activeUser),
+	_groupTransactionController(_transactions, _activeUser, _groupTransactions)
 {
 }
 
@@ -102,14 +103,8 @@ void App::ExecuteMenuAction(MenuAction action)
 	case MenuAction::PendingInvitations:
 		_groupController.JoinGroup();
 		break;
-	case MenuAction::ViewProfile:
-		break;
-	case MenuAction::ChangePassword:
-		break;
-	case MenuAction::ColorSetting:
-		break;
-	case MenuAction::SoundSetting:
-		break;
+	case MenuAction::RecordGroupTransaction:
+		_groupTransactionController.CreateGroupExpense(_groupController);
 	case MenuAction::Logout:
 		_authController.Logout();
 		break;

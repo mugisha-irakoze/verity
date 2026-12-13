@@ -6,6 +6,8 @@
 #include "ExpenseController.h"
 #include "BudgetController.h"
 #include "GroupController.h"
+#include "GroupTransaction.h"
+#include "GroupTransactionController.h"
 
 class App
 {
@@ -19,6 +21,7 @@ public:
 private:
 	// App Data
 	std::vector<Transaction*> _transactions;
+	std::vector<GroupTransaction*> _groupTransactions;
 	std::vector<Budget*> _budgets;
 	std::vector<Group*> _groups;
 	std::vector<User*> _users;
@@ -33,6 +36,7 @@ private:
 	ExpenseController _expenseController;
 	BudgetController _budgetController;
 	GroupController _groupController;
+	GroupTransactionController _groupTransactionController;
 
 	// A method that delegates the actions
 	void ExecuteMenuAction(MenuAction action);

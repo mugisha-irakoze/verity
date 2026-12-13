@@ -5,6 +5,7 @@
 #include <iostream>
 #include "BudgetRules.h"
 #include "Labels.h"
+#include "ExpenseView.h"
 
 ExpenseController::ExpenseController(std::vector<Transaction*>& transactions, User*& activeUser) :
 	TransactionController(transactions, activeUser)
@@ -17,22 +18,12 @@ void ExpenseController::RecordExpense(const BudgetStats& stats)
 	if (_activeUser == nullptr) return; // validate session for safety
 
 	// Get User to Input the transaction details
-	std::string transactionName = Console::PromptText("Expense Name", true, 2, 50);
-	std::string transactionDescription = Console::PromptText("Expense Description", true, 10, 255);
-	long long amount = Console::PromptMoneyCents("Amount");
 
-	std::string payee = Console::PromptText(
-		"Payee / Merchant", true, 2, 100
-	);
-
-	int choice = Console::PromptChoice("Expense Category", Labels::ExpenseCategories, false);
-
-	// convert the choice int to expected ExpenseCategory enum type
-	ExpenseCategory category = static_cast<ExpenseCategory>(choice - 1);
+	const auto input = ExpenseView::PromptExpense();
 
 	// Validate Expense against budget
 
-	const BudgetValidation validation = BudgetRules::ValidateExpense(stats, category, amount);
+	const BudgetValidation validation = BudgetRules::ValidateExpense(stats, input.category, input.amount);
 
 	if (!validation.allowed) {
 		Console::PrintError(validation.message);
@@ -62,7 +53,7 @@ void ExpenseController::RecordExpense(const BudgetStats& stats)
 				},
 				{
 					"Proposed Expense",
-					Helper::FormatCurrency(amount)
+					Helper::FormatCurrency(input.amount)
 				},
 				{
 					"Projected Spending",
@@ -89,21 +80,18 @@ void ExpenseController::RecordExpense(const BudgetStats& stats)
 		}
 	}
 
-	// // Get User choose to make the expense recurring or not 
-	bool isRecurring = Console::PromptConfirm("Is this a monthly recurring expense?");
-
 	// Display final expense details before saving
 	Console::PrintHeader("Expense Summary");
 
 	Console::PrintTable(
 		{ "Field", "Value" },
 		{
-			{"Name", transactionName},
-			{"Description", transactionDescription},
-			{"Payee", payee},
-			{"Category", Labels::ExpenseCategories[choice - 1]},
-			{"Amount", Helper::FormatCurrency(amount)},
-			{"Recurring", isRecurring ? "Yes" : "No"}
+			{"Name", input.name},
+			{"Description", input.description},
+			{"Payee", input.payee},
+			{"Category", Labels::ExpenseCategories[static_cast<int>(input.category)]},
+			{"Amount", Helper::FormatCurrency(input.amount)},
+			{"Recurring", input.isRecurring ? "Yes" : "No"}
 		}
 	);
 
@@ -116,14 +104,14 @@ void ExpenseController::RecordExpense(const BudgetStats& stats)
 	// create a transaction on the heap using the constructor
 	Expense* expense = new Expense(
 		_activeUser->UserID(),
-		transactionName,
-		transactionDescription,
-		amount,
-		category,
-		payee
+		input.name,
+		input.description,
+		input.amount,
+		input.category,
+		input.payee
 	);
 
-	expense->Recurring(isRecurring);
+	expense->Recurring(input.isRecurring);
 
 	// push the transaction in the transactions vector
 	_transactions.push_back(expense);
@@ -226,39 +214,7 @@ void ExpenseController::UpdateExpense()
 		}
 	);
 
-	// Collect updated values
-	std::string transactionName = Console::PromptText(
-		"Update expense name", true, 2, 50
-	);
-
-	std::string transactionDescription = Console::PromptText(
-		"Update expense description", true, 10, 255
-	);
-
-	long long amount = Console::PromptMoneyCents(
-		"Update amount"
-	);
-
-	std::string payee = Console::PromptText(
-		"Update Payee/Merchant", true, 2, 100
-	);
-
-	const int categoryChoice = Console::PromptChoice(
-		"Update expense category", Labels::ExpenseCategories, false
-	);
-
-	if (categoryChoice < 1 ||
-		static_cast<std::size_t>(categoryChoice) > Labels::ExpenseCategories.size())
-		return;
-
-	ExpenseCategory category =
-		static_cast<ExpenseCategory>(categoryChoice - 1);
-
-	bool isRecurring = Console::PromptConfirm(
-		selected->IsRecurring()
-		? "Keep this as a monthly recurring expense?"
-		: "Set this as a monthly recurring expense?"
-	);
+	const auto input = ExpenseView::PromptExpense();
 
 	// Confirm changes before modifying the object
 	if (!Console::PromptConfirm("Save changes to this expense?"))
@@ -267,7 +223,7 @@ void ExpenseController::UpdateExpense()
 		return;
 	}
 
-	selected->Update(transactionName, transactionDescription, amount, category, payee);
+	selected->Update(input.name, input.description, input.amount, input.category, input.payee);
 
 	Console::PrintSuccess("Income updated successfully.");
 }
