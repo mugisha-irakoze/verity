@@ -105,6 +105,9 @@
     <ClCompile Include="IncomeView.cpp">
       <Filter>Source Files\views</Filter>
     </ClCompile>
+    <ClCompile Include="GroupTransaction.cpp">
+      <Filter>Source Files\models</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h">
@@ -169,6 +172,9 @@
     </ClInclude>
     <ClInclude Include="IncomeView.h">
       <Filter>Header Files\views</Filter>
+    </ClInclude>
+    <ClInclude Include="GroupTransaction.h">
+      <Filter>Header Files\models</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
