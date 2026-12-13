@@ -96,6 +96,7 @@ MenuAction Menu::StartMenu(User* _activeUser)
 			"Groups", MenuAction::None ,{
 				{"My Groups", MenuAction::ListMyGroups},
 				{"Create Group", MenuAction::CreateGroup},
+				{"Add Member", MenuAction::AddMember},
 				{"Pending Invitations", MenuAction::PendingInvitations}
 			}
 		},

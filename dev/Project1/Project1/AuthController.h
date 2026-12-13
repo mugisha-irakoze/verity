@@ -16,5 +16,7 @@ public:
 	void Logout();
 
 	User* GetUser(const std::string& email) const;
+
+	User* GetUserByID(const std::string& userID) const;
 };
 

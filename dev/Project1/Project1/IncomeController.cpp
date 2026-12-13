@@ -92,17 +92,13 @@ Income* IncomeController::SelectIncome(const std::string& title) const
 	if (eligibleIncomes.empty())
 	{
 		Console::PrintInfo("You have no completed incomes");
-		return;
+		return nullptr;
 	}
 
 	// Select income
 	const int choice = Console::PromptChoice(
 		title, options, false
 	);
-
-	if (choice < 1 ||
-		static_cast<std::size_t>(choice) > eligibleIncomes.size())
-		return;
 
 	return eligibleIncomes[choice - 1];
 }

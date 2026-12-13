@@ -37,6 +37,7 @@ enum class MenuAction {
 	// Groups
 	ListMyGroups,
 	CreateGroup,
+	AddMember,
 	PendingInvitations,
 
 	// Account

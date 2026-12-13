@@ -2,6 +2,8 @@
 #include <vector>
 #include "Group.h"
 #include "User.h"
+#include "AuthController.h"
+
 class GroupController
 {
 private:
@@ -13,10 +15,14 @@ public:
 
 	void CreateGroup();
 
-	Group* SelectGroup(const std::string& title) const;
+	int SelectGroup(const std::string& title, const std::vector<Group*>& selectFrom) const;
 
-	void InviteToGroup();
+	std::vector<Group*> MyGroups() const;
 
-	void JoinGroup();
+	void ShowMyGroups(const AuthController& authController) const;
+
+	void InviteToGroup() const;
+
+	void JoinGroup() const;
 };
 

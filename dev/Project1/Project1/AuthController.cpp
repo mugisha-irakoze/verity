@@ -70,3 +70,14 @@ User* AuthController::GetUser(const std::string& email) const
 
 	return nullptr;
 }
+
+User* AuthController::GetUserByID(const std::string& userID) const
+{
+	for (const auto& user : _users) {
+		if (user->UserID() == userID) {
+			return user;
+		}
+	}
+
+	return nullptr;
+}

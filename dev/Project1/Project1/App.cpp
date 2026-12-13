@@ -91,11 +91,16 @@ void App::ExecuteMenuAction(MenuAction action)
 		_budgetController.DeleteBudget();
 		break;
 	case MenuAction::ListMyGroups:
+		_groupController.ShowMyGroups(_authController);
 		break;
 	case MenuAction::CreateGroup:
 		_groupController.CreateGroup();
 		break;
+	case MenuAction::AddMember:
+		_groupController.InviteToGroup();
+		break;
 	case MenuAction::PendingInvitations:
+		_groupController.JoinGroup();
 		break;
 	case MenuAction::ViewProfile:
 		break;
