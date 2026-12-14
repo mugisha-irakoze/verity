@@ -1,359 +1,403 @@
 #include "BudgetController.h"
+#include "Console.h"
+#include "Helper.h"
+#include "Labels.h"
 
-// Determine the current status of an individual budget
-BudgetStatus BudgetSummary::Status(const std::string& date) const
+BudgetController::BudgetController(std::vector<Budget*>& budgets, User*& activeUser, std::vector<Transaction*>& transactions) :
+	_budgets(budgets), _activeUser(activeUser), _transactions(transactions)
 {
-    if (budget == nullptr) return BudgetStatus::EXPIRED;
+}
 
-    // Determine status based on the budget's period
-    if (date < budget->StartDate())
-        return BudgetStatus::UPCOMING;
+BudgetStats BudgetController::GetBudgetStats(const std::string& excludedTransactionId) const
+{
+	// if there is no auth user
+	if (_activeUser == nullptr) return BudgetStats{};
+	return BudgetRules::AggregateBudgets(
+		_activeUser->UserID(),
+		_budgets,
+		_transactions,
+		Helper::NowIsoTimestamp().substr(0, 10),
+		excludedTransactionId
+	);
+}
 
-    if (date > budget->EndDate())
-        return BudgetStatus::EXPIRED;
+// A utility to list available options and select one for delete, update details operations
+Budget* BudgetController::SelectBudget(const std::string& title) const
+{
+	if (_activeUser == nullptr) return nullptr;
 
-    // Determine status based on actual spending
-    if (IsExceeded())
-        return BudgetStatus::EXCEEDED;
+	const BudgetStats stats = GetBudgetStats();
 
-    if (IsLimitReached())
-        return BudgetStatus::LIMIT_REACHED;
+	if (stats.budgets.empty()) {
+		Console::PrintInfo("You have no registered Budget!");
+		return nullptr;
+	}
 
-    return BudgetStatus::ACTIVE;
+	std::vector<std::string> options;
+	options.reserve(stats.Count());
+
+	for (const auto& summary : stats.budgets) {
+		Budget* budget = summary.budget;
+
+		options.push_back(
+			Labels::ToString(budget->Category()) + "-" + Helper::FormatCurrency(budget->Limit()) +
+			" (" + budget->StartDate() + " to " + budget->EndDate() + ")"
+		);
+	}
+
+	const int choice = Console::PromptChoice(title, options, true);
+
+	// return the choosen budget
+	return stats.budgets[choice - 1].budget;
+
+}
+
+void BudgetController::ViewBudgets()
+{
+	if (_activeUser == nullptr) return;
+
+	Console::PrintHeader("Verity - My Budgets");
+
+	const BudgetStats stats = GetBudgetStats();
+
+	if (stats.budgets.empty()) {
+		Console::PrintInfo("You have no registered Budgets");
+		return;
+	}
+
+	const std::string today = Helper::NowIsoTimestamp().substr(0, 10);
+
+	const std::vector<std::string> headers = {
+		"Category",
+		"Limit",
+		"Spent",
+		"Pending",
+		"Available",
+		"Usage",
+		"Status"
+	};
+
+	std::vector<std::vector<std::string>> rows;
+
+	rows.reserve(stats.Count());
+
+	for (const auto& summary : stats.budgets) {
+		const std::string utilization = std::to_string(summary.Utilization()) + "%";
+
+		rows.push_back({
+			Labels::ToString(summary.budget->Category()),
+			Helper::FormatCurrency(summary.Limit()),
+			Helper::FormatCurrency(summary.spent),
+			Helper::FormatCurrency(summary.pending),
+			Helper::FormatCurrency(summary.Available()),
+			utilization,
+			Labels::ToString(
+				summary.Status(today)
+			)
+			});
+
+	}
+
+	Console::PrintTable(headers, rows);
+
+	Console::PrintHeader("Active Budget Overview");
+
+	Console::PrintTable(
+		{ "Metric", "Value" },
+		{
+			{"Total Budget", Helper::FormatCurrency(stats.totalLimit)},
+			{"Total Spent", Helper::FormatCurrency(stats.totalSpent)},
+			{"Total Pending", Helper::FormatCurrency(stats.totalPending)},
+			{"Total Available", Helper::FormatCurrency(stats.Available())},
+			{"Active Budgets", std::to_string(stats.activeCount)},
+			{"Upcoming Budgets", std::to_string(stats.upcomingCount)},
+			{"Expired Budgets", std::to_string(stats.expiredCount)},
+			{"Exceeded budgets", std::to_string(stats.exceededCount)},
+			{"Budgets Near Limit", std::to_string(stats.nearLimitCount)}
+		}
+	);
+}
+
+void BudgetController::CreateBudget()
+{
+	// auth check
+	if (_activeUser == nullptr) return;
+
+	//Get the user's inputs
+
+	std::string name = Console::PromptText("Budget name", true, 2, 20);
+
+	int categoryChoice = Console::PromptChoice("Choose a category", Labels::ExpenseCategories, false);
+
+	ExpenseCategory category = static_cast<ExpenseCategory>(categoryChoice - 1);
+
+	long long limit = Console::PromptMoneyCents("Maximum spending amount");
+
+	std::string startDate = "";
+	std::string endDate = "";
+
+	// Get the users confirmation to start the budget now or after some days
+	const bool startNow = Console::PromptConfirm("Start the budget today?");
+
+	int startOffsetDays = 0;
+
+	if (startNow) {
+		startDate = Helper::NowIsoTimestamp();
+	}
+	else {
+		startOffsetDays = Console::PromptInt(
+			"Start the budget in how many days from today?", 1, 365);
+		startDate = Helper::AddDays(Helper::NowIsoTimestamp(), startOffsetDays);
+	}
+
+	// Confirm from the user whether the budget remains active until deleted
+	const bool keepUntilDeleted = Console::PromptConfirm(
+		"Keep this budget active until manually deleted?");
+
+	if (keepUntilDeleted) {
+		endDate = "9999-12-31";
+	}
+
+	const int activeDays = Console::PromptInt("How many days should the budget stay active after its start date?", 1, 365);
+
+	endDate = Helper::AddDays(startDate, activeDays);
+
+	startDate = startDate.substr(0, 10);
+	endDate = endDate.substr(0, 10);
+
+	Budget* budget = new Budget(
+		_activeUser->UserID(),
+		name,
+		category,
+		limit,
+		startDate,
+		endDate
+	);
+
+	_budgets.push_back(budget);
+
+	Console::PrintSuccess("Budget has been created successsfully");
+}
+
+void BudgetController::DisplayBudgetDetails()
+{
+	if (_activeUser == nullptr) return;
+
+	Console::PrintHeader("Verity - Budget Details");
+	// prompt and select a budget from a list of all budgets
+	Budget* selected = SelectBudget("Select a budget");
+
+	if (selected == nullptr) return;
+
+	// get the aggregated data associated with the selected budget
+	const BudgetSummary summary =
+		BudgetRules::AggregateBudget(
+			selected,
+			_transactions
+		);
+
+	const std::string today =
+		Helper::NowIsoTimestamp().substr(0, 10);
+
+	const std::string utilization = std::to_string(summary.Utilization()) + "%";
+	const std::string projectedUtilization = std::to_string(summary.ProjectedUtilization()) + "%";
+
+	// Print the Budget Information table
+	Console::PrintTable(
+		{ "Budget Information", "Value" },
+		{
+			{"Budget ID", selected->BudgetID()},
+			{
+				"Category",
+				Labels::ToString(
+					selected->Category()
+				)
+			},
+			{"Start Date", selected->StartDate()},
+			{"End Date", selected->EndDate()},
+			{
+				"Status",
+				Labels::ToString(
+					summary.Status(today)
+				)
+			},
+			{
+				"Budget Limit",
+				Helper::FormatCurrency(summary.Limit())
+			},
+			{
+				"Completed Expenses",
+				Helper::FormatCurrency(summary.spent)
+			},
+			{
+				"Pending Expenses",
+				Helper::FormatCurrency(summary.pending)
+			},
+			{
+				"Committed Amount",
+				Helper::FormatCurrency(summary.Committed())
+			},
+			{
+				"Remaining Amount",
+				Helper::FormatCurrency(summary.Remaining())
+			},
+			{
+				"Available Amount",
+				Helper::FormatCurrency(summary.Available())
+			},
+			{"Utilization", utilization},
+			{"Projected Utilization", projectedUtilization},
+			{
+				"Completed Transactions",
+				std::to_string(summary.completedCount)
+			},
+			{
+				"Pending Transactions",
+				std::to_string(summary.pendingCount)
+			}
+		}
+	);
+
+	Console::PrintHeader("Associated Expenses");
+	std::vector<Transaction*> expenses = summary.expenses;
+	if (expenses.empty())
+	{
+		Console::PrintInfo(
+			"No expenses associated with this budget."
+		);
+
+		return;
+	}
+
+	Helper::PrintTransactions(expenses);
+}
+
+void BudgetController::UpdateBudget()
+{
+	Console::PrintHeader("Verity - Update Budget");
+
+	Budget* selected = SelectBudget("Select a budget to update");
+	if (selected == nullptr) return;
+
+	const BudgetSummary current = BudgetRules::AggregateBudget(selected, _transactions);
+
+	// Display current budget's information
+
+	Console::PrintTable(
+		{ "Field", "Current Value" },
+		{
+			{"Category", Labels::ToString(selected->Category())},
+			{"Limit", Helper::FormatCurrency(selected->Limit())},
+			{"Commited", Helper::FormatCurrency(current.Committed())},
+			{"Start Date", selected->StartDate()},
+			{"End Date", selected->EndDate()}
+		}
+	);
+	const std::string name = Console::PromptText("Updated Budget name", true, 2, 20);
+	const int choice = Console::PromptChoice("Update Budget Category", Labels::ExpenseCategories, false);
+
+	const ExpenseCategory category = static_cast<ExpenseCategory>(choice - 1);
+
+	const long long limit = Console::PromptMoneyCents("Update Budget Limit");
+
+	if (
+		BudgetRules::HasOverlappingBudget(
+			_budgets,
+			_activeUser->UserID(),
+			category,
+			selected->StartDate(),
+			selected->EndDate(),
+			selected->BudgetID()))
+	{
+		Console::PrintError("The proposed budget overlaps an existing budget");
+		return;
+	}
+	// Create a temporary copy to evaluate the proposed changes
+	Budget proposed = *selected;
+
+	proposed.Update(name, category, limit);
+
+	// Aggregate expenses against the proposed budget definition
+	const BudgetSummary projected = BudgetRules::AggregateBudget(&proposed, _transactions);
+
+	if (projected.Committed() > limit)
+	{
+		Console::PrintError(
+			"Budget limit cannot be lower than committed expenses."
+		);
+
+		Console::PrintTable(
+			{ "Metric", "Amount" },
+			{
+				{"Proposed Limit",Helper::FormatCurrency(limit)},
+				{"Committed Expenses",Helper::FormatCurrency(projected.Committed())},
+				{"Shortfall",Helper::FormatCurrency(projected.Committed() - limit)}
+			}
+		);
+
+		return;
+	}
+
+	// Confirm before applying changes
+	if (!Console::PromptConfirm("Save budget changes?"))
+	{
+		Console::PrintInfo("Budget update cancelled.");
+		return;
+	}
+
+	selected->Update(name, category, limit);
+
+	Console::PrintSuccess("Budget updated successfully.");
+}
+
+void BudgetController::DeleteBudget()
+{
+	Console::PrintHeader("Verity - Delete Budget");
+	Budget* selected = SelectBudget("Select budget to delete");
+	if (selected == nullptr) return;
+
+	const BudgetSummary summary = BudgetRules::AggregateBudget(selected, _transactions);
+
+	// Show the user the Info they are about to delete
+	Console::PrintTable(
+		{ "Budget Information", "Value" },
+		{
+			{"Budget ID", selected->BudgetID()},
+			{"Start Date", selected->StartDate()},
+			{"End Date", selected->EndDate()},
+			{
+				"Budget Limit",
+				Helper::FormatCurrency(summary.Limit())
+			},
+			{
+				"Amount Spent",
+				Helper::FormatCurrency(summary.spent)
+			},
+			{
+				"Associated Expenses",
+				std::to_string(summary.expenses.size())
+			}
+		}
+	);
+
+	Console::PrintInfo("Deleting this budget will not delete associated expenses");
+
+	if (!Console::PromptConfirm("Are you sure you want to delete this budget?")) {
+		Console::PrintInfo("Budget deletion cancelled.");
+		return;
+	}
+
+	auto it = std::find(_budgets.begin(), _budgets.end(), selected);
+
+	if (it == _budgets.end()) {
+		Console::PrintError("Budget not found");
+		return;
+	}
+
+	delete* it;
+	_budgets.erase(it);
+
+	Console::PrintSuccess("Budget deleted Successfully.");
 }
 
 
-// Aggregate an eligible expense into the budget summary
-void BudgetSummary::Add(Transaction* transaction)
-{
-    if (transaction == nullptr) return;
-
-    // Only expenses contribute to budget utilization
-    if (transaction->GetTransactionType() !=
-        TransactionType::EXPENSE)
-        return;
-
-    const long long amount = transaction->Amount();
-
-    switch (transaction->GetTransactionStatus())
-    {
-    case TransactionStatus::COMPLETED:
-
-        expenses.push_back(transaction);
-
-        spent += amount;
-        completedCount++;
-
-        break;
-
-    case TransactionStatus::PENDING:
-
-        expenses.push_back(transaction);
-
-        pending += amount;
-        pendingCount++;
-
-        break;
-
-    case TransactionStatus::FAILED:
-
-        // Failed expenses do not contribute on the budget
-        break;
-    }
-}
-
-
-// Check whether the category is already covered by an active budget
-bool BudgetStats::HasActiveBudget(ExpenseCategory category) const
-{
-    return activeCategories.find(category) != activeCategories.end();
-}
-
-
-// Retrieve the summary associated with an active category budget
-const BudgetSummary* BudgetStats::FindActiveBudget(ExpenseCategory category) const
-{
-    const auto it = activeCategories.find(category);
-
-    if (it == activeCategories.end()) return nullptr;
-
-    // The map stores the corresponding index in budgets
-    return &budgets[it->second];
-}
-
-
-// Retrieve a budget summary using its unique identifier
-const BudgetSummary* BudgetStats::FindBudget(const std::string& budgetId) const
-{
-    for (const auto& summary : budgets)
-    {
-        if (summary.budget == nullptr) continue;
-
-        if (summary.budget->BudgetID() == budgetId)
-            return &summary;
-    }
-
-    return nullptr;
-}
-
-
-// Add an individual budget summary to the overall statistics
-void BudgetStats::Add(const BudgetSummary& summary, const std::string& date)
-{
-    if (summary.budget == nullptr) return;
-
-    // Capture the index before inserting the summary
-    const std::size_t index = budgets.size();
-
-    // Store all budgets
-    budgets.push_back(summary);
-
-    if (date < summary.budget->StartDate())
-    {
-        upcomingCount++;
-        return;
-    }
-
-    if (date > summary.budget->EndDate())
-    {
-        expiredCount++;
-        return;
-    }
-
-    // Only active budgets contribute to current financial totals
-    activeCount++;
-
-    totalLimit += summary.Limit();
-    totalSpent += summary.spent;
-    totalPending += summary.pending;
-
-    // Associate the expense category with its budget summary index
-    activeCategories.emplace(
-        summary.budget->Category(),
-        index
-    );
-
-    // Classify active budgets according to their utilization
-    if (summary.IsExceeded())
-    {
-        exceededCount++;
-    }
-    else if (summary.IsLimitReached())
-    {
-        limitReachedCount++;
-    }
-    else if (summary.IsNearLimit())
-    {
-        nearLimitCount++;
-    }
-}
-
-namespace BudgetController
-{
-    // Aggregate all eligible expenses for an individual budget
-    BudgetSummary AggregateBudget(
-        Budget* budget,
-        const std::vector<Transaction*>& transactions,
-        const std::string& excludedTransactionId
-    )
-    {
-        BudgetSummary summary;
-
-        if (budget == nullptr)
-            return summary;
-
-        summary.budget = budget;
-
-        for (Transaction* transaction : transactions)
-        {
-            if (transaction == nullptr) continue;
-
-            // Only consider transactions belonging to the budget owner
-            if (transaction->UserID() != budget->UserID())
-                continue;
-
-            // Ignore income transactions
-            if (transaction->GetTransactionType() !=
-                TransactionType::EXPENSE)
-                continue;
-
-            if (transaction->TransactionID() ==
-                excludedTransactionId)
-                continue;
-
-            // Downcast to access expense properties
-            Expense* expense =
-                dynamic_cast<Expense*>(transaction);
-
-            if (expense == nullptr) continue;
-
-            // Only expenses matching the budget category
-            if (expense->Category() != budget->Category())
-                continue;
-
-            // Extract year-month-date from the ISO timestamp
-            const std::string date =
-                expense->CreatedAt().substr(0, 10);
-
-            // Ignore expenses outside the budget period
-            if (date < budget->StartDate() ||
-                date > budget->EndDate())
-                continue;
-
-            // Delegate spending and count aggregation
-            summary.Add(expense);
-        }
-
-        return summary;
-    }
-
-
-    // Aggregate statistics across all budgets belonging to a user
-    BudgetStats AggregateBudgets(
-        const std::string& userId,
-        const std::vector<Budget*>& budgets,
-        const std::vector<Transaction*>& transactions,
-        const std::string& date,
-        const std::string& excludedTransactionId
-    )
-    {
-        BudgetStats stats;
-
-        stats.budgets.reserve(budgets.size());
-
-        for (Budget* budget : budgets)
-        {
-            if (budget == nullptr) continue;
-
-            if (budget->UserID() != userId)
-                continue;
-
-            BudgetSummary summary = AggregateBudget(
-                budget,
-                transactions,
-                excludedTransactionId
-            );
-
-            // Delegate overall aggregation to BudgetStats
-            stats.Add(summary, date);
-        }
-
-        return stats;
-    }
-
-
-    // Validate whether a proposed expense fits within its budget
-    BudgetValidation ValidateExpense(
-        const BudgetStats& stats,
-        ExpenseCategory category,
-        long long amount
-    )
-    {
-        BudgetValidation validation;
-
-        validation.requestedAmount = amount;
-
-        if (amount <= 0)
-        {
-            validation.allowed = false;
-            validation.message = "Invalid expense amount.";
-
-            return validation;
-        }
-
-        const BudgetSummary* summary =
-            stats.FindActiveBudget(category);
-
-        if (summary == nullptr)
-        {
-            validation.message =
-                "No active budget for this category.";
-
-            return validation;
-        }
-
-        validation.hasBudget = true;
-
-        validation.budgetId = summary->budget->BudgetID();
-
-        validation.limit = summary->Limit();
-        validation.spent = summary->spent;
-        validation.pending = summary->pending;
-        validation.available = summary->Available();
-
-        // Reject expenses exceeding the available budget capacity
-        if (!summary->CanAfford(amount))
-        {
-            validation.allowed = false;
-
-            validation.message =
-                "Expense exceeds the available budget.";
-
-            return validation;
-        }
-
-        // Calculate utilization after including the proposed expense
-        const double projectedUtilization =
-            static_cast<double>(validation.ProjectedSpending())
-            / validation.limit * 100.0;
-
-        // Warn the user when approaching the budget limit
-        validation.nearLimit = projectedUtilization >= 80.0;
-
-        if (validation.ProjectedRemaining() == 0)
-        {
-            validation.message =
-                "This expense will exhaust the budget.";
-        }
-        else if (validation.nearLimit)
-        {
-            validation.message =
-                "Expense is within budget but approaching the limit.";
-        }
-        else
-        {
-            validation.message =
-                "Expense is within budget.";
-        }
-
-        return validation;
-    }
-
-
-    // Check whether a proposed budget overlaps an existing budget
-    // belonging to the same user and covering the same category
-    bool HasOverlappingBudget(
-        const std::vector<Budget*>& budgets,
-        const std::string& userId,
-        ExpenseCategory category,
-        const std::string& startDate,
-        const std::string& endDate,
-        const std::string& excludedBudgetId
-    )
-    {
-        for (const Budget* budget : budgets)
-        {
-            if (budget == nullptr) continue;
-
-            if (budget->UserID() != userId)
-                continue;
-
-            if (budget->Category() != category)
-                continue;
-
-            if (budget->BudgetID() == excludedBudgetId)
-                continue;
-
-            // Two inclusive date ranges overlap when the start
-            // of each range occurs before or on the other's end
-            const bool overlaps =
-                startDate <= budget->EndDate() &&
-                endDate >= budget->StartDate();
-
-            if (overlaps)
-                return true;
-        }
-
-        return false;
-    }
-}
