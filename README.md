@@ -53,7 +53,21 @@ My priority before Week 3 is to complete the collaborative finance functionaliti
 
 ### Week 3
 
-Stay tuned, this stand up is coming soon...
+1. ### Overview
+    
+    This past week, I focused on refactoring Verity into something close to MVC architecture (Model, view, Controller) and implementing the Group feature. My main goal was to improve code organization, readability, and maintainability.
+    
+    ### Improvements
+    
+    I broke down the App class, which had over 1,400 lines of code, into separate controllers and views while minimizing code duplication. I also introduced a TransactionController parent class to share common functionality between IncomeController and ExpenseController. For the Group feature, I introduced Group and GroupTransaction classes to manage group membership and shared expenses. For each class I have previously created they were more like Data models I introduced each one's respective Controller to handle the logics which were originally handled in App class, where necessary I introduced a separate view to handle direct interaction with the user.
+    
+    ### Challenges
+    
+    The main challenge was determining how to distribute responsibilities across controllers and views while maintaining existing functionality. I addressed this by identifying shared operations, taking advantage of inheritance, and centralizing reusable definitions.
+    
+    ### Feedback
+    
+    I received positive feedback on my refactoring approach, along with suggestions to test each module individually and document their responsibilities and interactions. I plan to use this feedback as I finalize the further refactor individual functions, introduce file persistence, and prepare the project for submission next week.
 
 ### Week 4
 
