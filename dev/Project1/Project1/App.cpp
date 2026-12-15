@@ -17,6 +17,7 @@ App::App() :
 
 void App::Run()
 {
+	_dataStore.Load(_data);
 	bool running = true;
 
 	while (true) {
@@ -42,6 +43,7 @@ void App::ExecuteMenuAction(MenuAction action)
 		break;
 	case MenuAction::Register:
 		_authController.RegisterUser();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::About:
 		AboutVerity();

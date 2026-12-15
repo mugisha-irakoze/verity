@@ -9,6 +9,7 @@
 #include "GroupTransaction.h"
 #include "GroupTransactionController.h"
 #include "AppData.h"
+#include "DataStore.h"
 
 class App
 {
@@ -23,6 +24,7 @@ private:
 	// App Data
 
 	AppData _data;
+	DataStore _dataStore;
 
 	// current session
 	User* _activeUser = nullptr;

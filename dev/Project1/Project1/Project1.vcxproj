@@ -148,6 +148,7 @@
     <ClCompile Include="BudgetController.cpp" />
     <ClCompile Include="BudgetRules.cpp" />
     <ClCompile Include="Console.cpp" />
+    <ClCompile Include="DataStore.cpp" />
     <ClCompile Include="Expense.cpp" />
     <ClCompile Include="ExpenseController.cpp" />
     <ClCompile Include="ExpenseView.cpp" />
@@ -174,6 +175,7 @@
     <ClInclude Include="BudgetController.h" />
     <ClInclude Include="BudgetRules.h" />
     <ClInclude Include="Console.h" />
+    <ClInclude Include="DataStore.h" />
     <ClInclude Include="Expense.h" />
     <ClInclude Include="ExpenseController.h" />
     <ClInclude Include="ExpenseView.h" />
