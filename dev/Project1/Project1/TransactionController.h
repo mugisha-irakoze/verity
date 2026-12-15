@@ -13,6 +13,8 @@ protected:
 public:
 	TransactionController(std::vector<Transaction*>& transaction, User*& activeUser);
 
+	virtual ~TransactionController() = default;
+
 	TransactionStats GetTransactionStats() const;
 
 	void RecentTransactions() const;

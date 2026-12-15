@@ -131,6 +131,21 @@ App::~App()
 
 	_transactions.clear();
 
+	for (const auto& budget : _budgets) {
+		delete budget;
+	}
+	_budgets.clear();
+
+	for (const auto& groupTransaction : _groupTransactions) {
+		delete groupTransaction;
+	}
+	_groupTransactions.clear();
+
+	for (const auto& group : _groups) {
+		delete group;
+	}
+	_groups.clear();
+
 	for (const auto& user : _users) {
 		delete user;
 	}
