@@ -8,6 +8,7 @@
 #include "GroupController.h"
 #include "GroupTransaction.h"
 #include "GroupTransactionController.h"
+#include "AppData.h"
 
 class App
 {
@@ -16,15 +17,12 @@ public:
 
 	void Run();
 
-	~App();
+	~App() = default;
 
 private:
 	// App Data
-	std::vector<Transaction*> _transactions;
-	std::vector<GroupTransaction*> _groupTransactions;
-	std::vector<Budget*> _budgets;
-	std::vector<Group*> _groups;
-	std::vector<User*> _users;
+
+	AppData _data;
 
 	// current session
 	User* _activeUser = nullptr;

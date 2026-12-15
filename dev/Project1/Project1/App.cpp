@@ -5,13 +5,13 @@
 
 
 App::App() : 
-	_authController(_users, _activeUser), 
-	_incomeController(_transactions, _activeUser),
-	_transactionController(_transactions, _activeUser),
-	_expenseController(_transactions, _activeUser),
-	_budgetController(_budgets, _activeUser, _transactions),
-	_groupController(_groups, _activeUser),
-	_groupTransactionController(_transactions, _activeUser, _groupTransactions)
+	_authController(_data.users, _activeUser), 
+	_incomeController(_data.transactions, _activeUser),
+	_transactionController(_data.transactions, _activeUser),
+	_expenseController(_data.transactions, _activeUser),
+	_budgetController(_data.budgets, _activeUser, _data.transactions),
+	_groupController(_data.groups, _activeUser),
+	_groupTransactionController(_data.transactions, _activeUser, _data.groupTransactions)
 {
 }
 
@@ -120,35 +120,5 @@ void App::AboutVerity()
 {
 	Console::PrintHeader("About Verity");
 	Console::PrintInfo("Verity tracks personal and group finances");
-	std::cout << "Trusted by " << Console::Colorize(std::to_string(_users.size()), Console::ColorRole::Brand) << " Individuals.";
-}
-
-App::~App()
-{
-	for (const auto& transaction : _transactions) {
-		delete transaction;
-	}
-
-	_transactions.clear();
-
-	for (const auto& budget : _budgets) {
-		delete budget;
-	}
-	_budgets.clear();
-
-	for (const auto& groupTransaction : _groupTransactions) {
-		delete groupTransaction;
-	}
-	_groupTransactions.clear();
-
-	for (const auto& group : _groups) {
-		delete group;
-	}
-	_groups.clear();
-
-	for (const auto& user : _users) {
-		delete user;
-	}
-	_users.clear();
-	_activeUser = nullptr;
+	std::cout << "Trusted by " << Console::Colorize(std::to_string(_data.users.size()), Console::ColorRole::Brand) << " Individuals.";
 }
