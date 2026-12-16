@@ -98,12 +98,15 @@ void App::ExecuteMenuAction(MenuAction action)
 		break;
 	case MenuAction::CreateGroup:
 		_groupController.CreateGroup();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::AddMember:
 		_groupController.InviteToGroup();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::PendingInvitations:
 		_groupController.JoinGroup();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::RecordGroupTransaction:
 		_groupTransactionController.CreateGroupExpense(_groupController);

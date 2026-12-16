@@ -9,5 +9,8 @@ public:
 private:
 	void SaveUsers(const std::vector<User*>& users);
 	void LoadUsers(std::vector<User*>& users);
+
+	void SaveGroups(const std::vector<Group*>& groups);
+	void LoadGroups(std::vector<Group*>& groups);
 };
 
