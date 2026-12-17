@@ -56,6 +56,18 @@ protected:
 		const std::string& transactionDescription,
 		const long long amount
 	);
+	// Existing Transaction reconstruction
+	Transaction(
+		const std::string& transactionId,
+		const std::string& userId,
+		const std::string& transactionName,
+		const std::string& transactionDescription,
+		const bool isRecurring,
+		const long long amount,
+		TransactionStatus transactionStatus,
+		const std::string& createdAt,
+		const std::string& updatedAt
+	);
 
 protected:
 	std::string _transactionId;

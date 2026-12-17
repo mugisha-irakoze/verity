@@ -59,24 +59,30 @@ void App::ExecuteMenuAction(MenuAction action)
 		break;
 	case MenuAction::AddIncome:
 		_incomeController.RecordIncome();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::UpdateIncome:
 		_incomeController.UpdateIncome();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::RemoveIncome:
 		_incomeController.DeleteIncome();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::MyExpenses:
 		_expenseController.ViewExpenses();
 		break;
 	case MenuAction::AddExpense:
 		_expenseController.RecordExpense(_budgetController.GetBudgetStats());
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::UpdateExpense:
 		_expenseController.UpdateExpense();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::RemoveExpense:
 		_expenseController.DeleteExpense();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::MyBudgets:
 		_budgetController.ViewBudgets();

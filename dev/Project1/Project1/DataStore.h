@@ -12,5 +12,8 @@ private:
 
 	void SaveGroups(const std::vector<Group*>& groups);
 	void LoadGroups(std::vector<Group*>& groups);
+
+	void SaveTransactions(const std::vector<Transaction*>& transactions);
+	void LoadTransactions(std::vector<Transaction*>& transactions);
 };
 

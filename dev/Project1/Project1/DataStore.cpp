@@ -1,6 +1,7 @@
 #include "DataStore.h"
 #include <fstream>
 #include <filesystem>
+#include "Income.h"
 
 void DataStore::Save(const AppData& data)
 {
@@ -8,12 +9,14 @@ void DataStore::Save(const AppData& data)
 
 	SaveUsers(data.users);
 	SaveGroups(data.groups);
+	SaveTransactions(data.transactions);
 }
 
 void DataStore::Load(AppData& data)
 {
 	LoadUsers(data.users);
 	LoadGroups(data.groups);
+	LoadTransactions(data.transactions);
 }
 
 void DataStore::SaveUsers(const std::vector<User*>& users)
@@ -102,6 +105,10 @@ void DataStore::LoadUsers(std::vector<User*>& users)
 			)
 		);
 	}
+
+	file.close();
+	if (!file)
+		throw std::runtime_error("Unable to save to file");
 }
 
 void DataStore::SaveGroups(const std::vector<Group*>& groups)
@@ -229,5 +236,173 @@ void DataStore::LoadGroups(std::vector<Group*>& groups)
 				fields[4]
 			)
 		);
+	}
+}
+
+void DataStore::SaveTransactions(const std::vector<Transaction*>& transactions)
+{
+	std::filesystem::create_directory("Data");
+
+	std::ofstream file("Data/transactions.dat", std::ios::binary);
+	if (!file)
+		throw std::runtime_error("Unable to open transactions file");
+
+	const uint32_t count = static_cast<uint32_t>(transactions.size());
+	file.write(reinterpret_cast<const char*>(&count), sizeof(count));
+
+	for (const auto* transaction : transactions) {
+		if (!transaction)
+			continue;
+
+		const uint32_t rawType = static_cast<uint32_t>(transaction->GetTransactionType());
+		file.write(reinterpret_cast<const char*>(&rawType), sizeof(rawType));
+
+		const uint32_t rawStatus = static_cast<uint32_t>(transaction->GetTransactionStatus());
+		file.write(reinterpret_cast<const char*>(&rawStatus), sizeof(rawStatus));
+
+		uint32_t category = 0;
+		std::string payeeOrSource;
+
+		if (transaction->GetTransactionType() == TransactionType::EXPENSE) {
+			const auto* expense = dynamic_cast<const Expense*>(transaction);
+			if (!expense)
+				throw std::runtime_error("Transaction marked EXPENSE is not an Expense");
+
+			category = static_cast<uint32_t>(expense->Category());
+			payeeOrSource = expense->Payee();
+		}
+		else if (transaction->GetTransactionType() == TransactionType::INCOME) {
+			const auto* income = dynamic_cast<const Income*>(transaction);
+			if (!income)
+				throw std::runtime_error("Transaction marked INCOME is not an Income");
+
+			category = static_cast<uint32_t>(income->Category());
+			payeeOrSource = income->source();
+		}
+		else {
+			throw std::runtime_error("Unknown TransactionType encountered while saving");
+		}
+
+		file.write(reinterpret_cast<const char*>(&category), sizeof(category));
+
+		const uint32_t psLength = static_cast<uint32_t>(payeeOrSource.size());
+		file.write(reinterpret_cast<const char*>(&psLength), sizeof(psLength));
+		if (psLength > 0)
+			file.write(payeeOrSource.data(), psLength);
+
+		const std::string fields[] = {
+			transaction->TransactionID(),
+			transaction->UserID(),
+			transaction->TransactionName(),
+			transaction->TransactionDescription(),
+			std::to_string(transaction->IsRecurring()),
+			std::to_string(transaction->Amount()),
+			transaction->CreatedAt(),
+			transaction->UpdatedAt()
+		};
+
+		for (const auto& field : fields) {
+			const uint32_t length = static_cast<uint32_t>(field.size());
+			file.write(reinterpret_cast<const char*>(&length), sizeof(length));
+			if (length > 0)
+				file.write(field.data(), length);
+		}
+	}
+
+	file.close();
+	if (!file)
+		throw std::runtime_error("Unable to write to file");
+}
+
+void DataStore::LoadTransactions(std::vector<Transaction*>& transactions)
+{
+	const std::string path = "Data/transactions.dat";
+	if (!std::filesystem::exists(path))
+		return;
+
+	std::ifstream file(path, std::ios::binary);
+	if (!file)
+		throw std::runtime_error("Unable to open transactions file for reading");
+
+	uint32_t count = 0;
+	if (!file.read(reinterpret_cast<char*>(&count), sizeof(count)))
+		return;
+
+	transactions.reserve(transactions.size() + count);
+
+	for (uint32_t i = 0; i < count; i++) {
+		uint32_t rawType = 0;
+		uint32_t rawStatus = 0;
+		uint32_t category = 0;
+		uint32_t psLength = 0;
+		std::string payeeOrSource;
+
+		if (!file.read(reinterpret_cast<char*>(&rawType), sizeof(rawType)))
+			break;
+		if (!file.read(reinterpret_cast<char*>(&rawStatus), sizeof(rawStatus)))
+			break;
+		if (!file.read(reinterpret_cast<char*>(&category), sizeof(category)))
+			break;
+
+		if (!file.read(reinterpret_cast<char*>(&psLength), sizeof(psLength)))
+			break;
+		payeeOrSource.resize(psLength);
+		if (psLength > 0 && !file.read(payeeOrSource.data(), psLength))
+			break;
+
+		std::string fields[8];
+		bool readOk = true;
+		for (auto& field : fields) {
+			uint32_t length = 0;
+			if (!file.read(reinterpret_cast<char*>(&length), sizeof(length))) {
+				readOk = false;
+				break;
+			}
+			field.resize(length);
+			if (length > 0 && !file.read(field.data(), length)) {
+				readOk = false;
+				break;
+			}
+		}
+		if (!readOk)
+			break;
+
+		const auto transactionType = static_cast<TransactionType>(rawType);
+		const auto transactionStatus = static_cast<TransactionStatus>(rawStatus);
+
+		if (transactionType == TransactionType::EXPENSE) {
+			transactions.push_back(
+				new Expense(
+					fields[0],
+					fields[1],
+					fields[2],
+					fields[3],
+					fields[4] == "1",
+					std::stoll(fields[5]),
+					transactionStatus,
+					fields[6],
+					fields[7],
+					static_cast<ExpenseCategory>(category),
+					payeeOrSource
+				)
+			);
+		}
+		else if (transactionType == TransactionType::INCOME) {
+			transactions.push_back(
+				new Income(
+					fields[0],
+					fields[1],
+					fields[2],
+					fields[3],
+					fields[4] == "1",
+					std::stoll(fields[5]),
+					transactionStatus,
+					fields[6],
+					fields[7],
+					static_cast<IncomeCategory>(category),
+					payeeOrSource
+				)
+			);
+		}
 	}
 }
