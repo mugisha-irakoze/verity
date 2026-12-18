@@ -142,6 +142,7 @@
   <ItemGroup>
     <ClCompile Include="App.cpp" />
     <ClCompile Include="AppData.cpp" />
+    <ClCompile Include="AppInfo.cpp" />
     <ClCompile Include="AuthController.cpp" />
     <ClCompile Include="AuthView.cpp" />
     <ClCompile Include="Budget.cpp" />
@@ -169,6 +170,7 @@
   <ItemGroup>
     <ClInclude Include="App.h" />
     <ClInclude Include="AppData.h" />
+    <ClInclude Include="AppInfo.h" />
     <ClInclude Include="AuthController.h" />
     <ClInclude Include="AuthView.h" />
     <ClInclude Include="Budget.h" />

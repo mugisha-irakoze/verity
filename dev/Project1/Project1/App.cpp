@@ -1,6 +1,7 @@
 #include "App.h"
 #include "Console.h"
 #include "Helper.h"
+#include "AppInfo.h"
 #include <iostream>
 
 
@@ -46,7 +47,7 @@ void App::ExecuteMenuAction(MenuAction action)
 		_dataStore.Save(_data);
 		break;
 	case MenuAction::About:
-		AboutVerity();
+		AppInfo::AboutVerity(_data.users.size());
 		break;
 	case MenuAction::FinancialSummary:
 		_transactionController.FinancialSummary();
@@ -129,11 +130,4 @@ void App::ExecuteMenuAction(MenuAction action)
 	default:
 		break;
 	}
-}
-
-void App::AboutVerity()
-{
-	Console::PrintHeader("About Verity");
-	Console::PrintInfo("Verity tracks personal and group finances");
-	std::cout << "Trusted by " << Console::Colorize(std::to_string(_data.users.size()), Console::ColorRole::Brand) << " Individuals.";
 }

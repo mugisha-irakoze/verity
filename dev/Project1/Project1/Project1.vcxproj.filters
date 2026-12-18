@@ -126,6 +126,9 @@
     <ClCompile Include="DataStore.cpp">
       <Filter>Source Files\persistence</Filter>
     </ClCompile>
+    <ClCompile Include="AppInfo.cpp">
+      <Filter>Source Files\controllers</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h">
@@ -205,6 +208,9 @@
     </ClInclude>
     <ClInclude Include="DataStore.h">
       <Filter>Header Files\persistence</Filter>
+    </ClInclude>
+    <ClInclude Include="AppInfo.h">
+      <Filter>Header Files\controllers</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

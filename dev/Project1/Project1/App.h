@@ -40,6 +40,5 @@ private:
 
 	// A method that delegates the actions
 	void ExecuteMenuAction(MenuAction action);
-	void AboutVerity();
 };
 
