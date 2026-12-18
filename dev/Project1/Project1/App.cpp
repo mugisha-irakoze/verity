@@ -119,6 +119,7 @@ void App::ExecuteMenuAction(MenuAction action)
 		break;
 	case MenuAction::RecordGroupTransaction:
 		_groupTransactionController.CreateGroupExpense(_groupController);
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::Logout:
 		_authController.Logout();

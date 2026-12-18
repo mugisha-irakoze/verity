@@ -10,6 +10,7 @@ void DataStore::Save(const AppData& data)
 	SaveGroups(data.groups);
 	SaveTransactions(data.transactions);
 	SaveBudgets(data.budgets);
+	SaveGroupTransactions(data.groupTransactions);
 }
 
 void DataStore::Load(AppData& data)
@@ -18,6 +19,7 @@ void DataStore::Load(AppData& data)
 	LoadGroups(data.groups);
 	LoadTransactions(data.transactions);
 	LoadBudgets(data.budgets);
+	LoadGroupTransactions(data.groupTransactions);
 }
 
 void DataStore::SaveUsers(const std::vector<User*>& users)
