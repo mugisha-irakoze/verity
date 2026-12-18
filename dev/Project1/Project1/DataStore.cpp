@@ -572,7 +572,7 @@ void DataStore::LoadGroupTransactions(std::vector<GroupTransaction*>& groupTrans
 		}
 
 		uint32_t sharesCount{};
-		file.read(reinterpret_cast<char*>(sharesCount), sizeof(sharesCount));
+		file.read(reinterpret_cast<char*>(&sharesCount), sizeof(sharesCount));
 		std::vector<long long> shares;
 		shares.reserve(sharesCount);
 
