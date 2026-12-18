@@ -18,5 +18,8 @@ private:
 
 	void SaveBudgets(const std::vector<Budget*>& budgets);
 	void LoadBudgets(std::vector<Budget*>& budgets);
+
+	void SaveGroupTransactions(const std::vector<GroupTransaction*>& groupTransactions);
+	void LoadGroupTransactions(std::vector<GroupTransaction*>& groupTransactions);
 };
 

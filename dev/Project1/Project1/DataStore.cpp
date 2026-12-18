@@ -493,3 +493,118 @@ void DataStore::LoadBudgets(std::vector<Budget*>& budgets)
 	}
 	file.close();
 }
+
+void DataStore::SaveGroupTransactions(const std::vector<GroupTransaction*>& groupTransactions)
+{
+	std::filesystem::create_directory("Data");
+
+	std::ofstream file("Data/groupTransactions.dat", std::ios::binary);
+	
+	if (!file)
+		throw std::runtime_error("Could not open groupTransactions file");
+
+	const uint32_t count = static_cast<uint32_t>(groupTransactions.size());
+	file.write(reinterpret_cast<const char*>(&count), sizeof(count));
+
+	for (auto* groupTransaction : groupTransactions) {
+		const std::string fields[] = {
+			groupTransaction->TransactionID(),
+			groupTransaction->UserID(),
+			groupTransaction->TransactionName(),
+			groupTransaction->TransactionDescription(),
+			std::to_string(static_cast<int>(groupTransaction->IsRecurring())),
+			std::to_string(groupTransaction->Amount()),
+			std::to_string(static_cast<int>(groupTransaction->GetTransactionStatus())),
+			groupTransaction->CreatedAt(),
+			groupTransaction->UpdatedAt(),
+			std::to_string(static_cast<int>(groupTransaction->Category())),
+			groupTransaction->Payee(),
+			groupTransaction->GroupID()
+		};
+		
+		for (const auto& field : fields) {
+			const uint32_t length = static_cast<uint32_t>(field.size());
+			file.write(reinterpret_cast<const char*>(&length), sizeof(length));
+
+			file.write(field.data(), length);
+		}
+		const std::vector<long long> shares = groupTransaction->Shares();
+		uint32_t sharesCount = static_cast<uint32_t>(shares.size());
+		file.write(reinterpret_cast<const char*>(&sharesCount), sizeof(sharesCount));
+
+		for (uint32_t i = 0; i < sharesCount; i++) {
+			const std::string share = std::to_string(shares[i]);
+			const uint32_t shareLength = static_cast<uint32_t>(share.size());
+
+			file.write(reinterpret_cast<const char*>(&shareLength), sizeof(shareLength));
+			file.write(share.data(), shareLength);
+		}
+
+	}
+
+	file.close();
+}
+
+void DataStore::LoadGroupTransactions(std::vector<GroupTransaction*>& groupTransactions)
+{
+	const std::string path = "Data/groupTransactions.dat";
+
+	if (!std::filesystem::exists(path))
+		return;
+
+	std::ifstream file(path, std::ios::binary);
+	if (!file)
+		throw std::runtime_error("The groupTransactions file does not exist");
+
+	uint32_t count{};
+	file.read(reinterpret_cast<char*>(&count), sizeof(count));
+
+	groupTransactions.reserve(count);
+	for (uint32_t i = 0; i < count;i++) {
+		std::string fields[12];
+		for (auto& field : fields) {
+			uint32_t length{};
+			file.read(reinterpret_cast<char*>(&length), sizeof(length));
+			field.resize(length);
+			file.read(field.data(), length);
+		}
+
+		uint32_t sharesCount{};
+		file.read(reinterpret_cast<char*>(sharesCount), sizeof(sharesCount));
+		std::vector<long long> shares;
+		shares.reserve(sharesCount);
+
+		for (uint32_t i = 0; i < sharesCount; i++) {
+			uint32_t shareLength{};
+			std::string share;
+			file.read(reinterpret_cast<char*>(&shareLength), sizeof(shareLength));
+			// read into share
+			share.resize(shareLength);
+			file.read(share.data(), shareLength);
+
+			shares.push_back(std::stoll(share));
+		}
+
+		groupTransactions.push_back(
+			new GroupTransaction(
+				fields[0],
+				fields[1],
+				fields[2],
+				fields[3],
+				fields[4] == "1",
+				std::stoll(fields[5]),
+				static_cast<TransactionStatus>(std::stoi(fields[6])),
+				fields[7],
+				fields[8],
+				static_cast<ExpenseCategory>(std::stoi(fields[9])),
+				fields[10],
+				fields[11],
+				shares
+			)
+		);
+	}
+
+	file.close();
+}
+
+
