@@ -18,8 +18,9 @@ public:
 	);
 	const std::vector<std::string>& Members() const;
 	const std::vector<std::string>& PendingInvitations() const;
-	void JoinGroup(const std::string& userId);
+	void JoinGroup(const std::string& userId, const std::string& userEmail);
 	void AddMember(const std::string& userEmail);
+	void RemoveInvitation(const std::string& userEmail);
 	const std::string& AdminID() const;
 	const std::string& GroupName() const;
 	const std::string& GroupID() const;

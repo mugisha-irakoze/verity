@@ -21,42 +21,67 @@ void GroupController::CreateGroup()
 	Console::PrintSuccess("Successfully Created Group");
 }
 
-int GroupController::SelectGroup(const std::string& title, const std::vector<Group*>& selectFrom) const
+int GroupController::SelectGroup(
+	const std::string& title,
+	const std::vector<Group*>& selectFrom) const
 {
-	// if a list of groups is empty default to the current groups the user belong in
-	std::vector<Group*> myGroups = selectFrom.empty() ? MyGroups() : selectFrom;
+	if (selectFrom.empty())
+		return -1;
+
 	std::vector<std::string> options;
+	options.reserve(selectFrom.size());
 
-	if (myGroups.empty()) return -1;
-
-	options.reserve(myGroups.size());
-
-	for (const auto& group : myGroups) {
+	for (const auto& group : selectFrom)
+	{
 		options.push_back(group->GroupName());
 	}
 
 	const int choice = Console::PromptChoice(title, options);
 
+	if (choice < 1 ||
+		static_cast<std::size_t>(choice) > selectFrom.size())
+	{
+		return -1;
+	}
+
 	return choice - 1;
 }
 
-Group* GroupController::SelectedGroup(const std::string& title, const std::vector<Group*>& selectFrom) const
+Group* GroupController::SelectedGroup(
+	const std::string& title,
+	const std::vector<Group*>& selectFrom) const
 {
-	std::vector<Group*> myGroups = MyGroups();
 	const int index = SelectGroup(title, selectFrom);
-	return myGroups[index];
+
+	if (index < 0)
+		return nullptr;
+
+	return selectFrom[index];
 }
 
 std::vector<Group*> GroupController::MyGroups() const
 {
-	if (_activeUser == nullptr) return {};
+	if (_activeUser == nullptr)
+		return {};
 
 	std::vector<Group*> myGroups;
-	for (const auto& group : _groups) {
-		for (const auto& member : group->Members()) {
-			if (member == _activeUser->UserID()) {
-				myGroups.push_back(group);
-			}
+
+	const std::string& userId = _activeUser->UserID();
+
+	for (const auto& group : _groups)
+	{
+		if (group == nullptr)
+			continue;
+
+		const auto& members = group->Members();
+
+		if (std::find(
+			members.begin(),
+			members.end(),
+			userId
+		) != members.end())
+		{
+			myGroups.push_back(group);
 		}
 	}
 
@@ -65,21 +90,47 @@ std::vector<Group*> GroupController::MyGroups() const
 
 void GroupController::ShowMyGroups(const AuthController& authController) const
 {
-	std::vector<Group*> groups = MyGroups();
+	const auto groups = MyGroups();
 
-	if (groups.empty()) {
-		Console::PrintInfo("You do not belong in any group");
+	if (groups.empty())
+	{
+		Console::PrintInfo(
+			"You are not a member of any group."
+		);
 		return;
 	}
 
-	for (const auto& group : groups) {
-		std::cout << Console::Colorize("Group Name: ", Console::ColorRole::Muted) << Console::Colorize(group->GroupName(), Console::ColorRole::Brand) << "\n";
-		std::cout << Console::Colorize("Members: ", Console::ColorRole::Muted) << group->Members().size() << "\n";
-		for (const auto& userId : group->Members()) {
-			std::cout << authController.GetUserByID(userId)->FullName() << "\n";
+	Console::PrintHeader("Verity - My Groups");
+
+	for (const auto& group : groups)
+	{
+		std::cout << Console::Colorize("Group Name: ",Console::ColorRole::Muted) << Console::Colorize(
+			group->GroupName(),
+			Console::ColorRole::Brand
+		) << '\n';
+
+		std::cout << Console::Colorize("Members: ",	Console::ColorRole::Muted) << group->Members().size() << '\n';
+
+		for (const auto& userId : group->Members())
+		{
+			const auto* user = authController.GetUserByID(userId);
+
+			if (user == nullptr)
+			{
+				std::cout << Console::Colorize("  - Unkown user", Console::ColorRole::Warning) << '\n';
+				continue;
+			}
+
+			std::cout << "  - " << user->FullName();
+
+			if (userId == _activeUser->UserID())
+				std::cout << " (You)";
+
+			std::cout << '\n';
 		}
+
+		std::cout << '\n';
 	}
-	std::cout << "\n\n";
 }
 
 void GroupController::InviteToGroup() const
@@ -126,7 +177,7 @@ void GroupController::JoinGroup() const
 
 	if (!Console::PromptConfirm("Confirm you want to join selected group.")) return;
 
-	selected->JoinGroup(_activeUser->UserID());
+	selected->JoinGroup(_activeUser->UserID(), _activeUser->UserEmail());
 
 	Console::PrintSuccess("You have successfully Joined the group.");
 }
