@@ -15,5 +15,8 @@ private:
 
 	void SaveTransactions(const std::vector<Transaction*>& transactions);
 	void LoadTransactions(std::vector<Transaction*>& transactions);
+
+	void SaveBudgets(const std::vector<Budget*>& budgets);
+	void LoadBudgets(std::vector<Budget*>& budgets);
 };
 

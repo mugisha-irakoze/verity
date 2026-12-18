@@ -89,15 +89,18 @@ void App::ExecuteMenuAction(MenuAction action)
 		break;
 	case MenuAction::CreateBudget:
 		_budgetController.CreateBudget();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::ViewBudgetDetails:
 		_budgetController.DisplayBudgetDetails();
 		break;
 	case MenuAction::UpdateBudget:
 		_budgetController.UpdateBudget();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::RemoveBudget:
 		_budgetController.DeleteBudget();
+		_dataStore.Save(_data);
 		break;
 	case MenuAction::ListMyGroups:
 		_groupController.ShowMyGroups(_authController);

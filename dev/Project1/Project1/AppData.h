@@ -5,6 +5,7 @@
 #include "Transaction.h"
 #include "Budget.h"
 #include "GroupTransaction.h"
+#include "Income.h"
 
 struct AppData
 {

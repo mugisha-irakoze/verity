@@ -13,6 +13,23 @@ public:
 		std::string startDate,
 		std::string endDate );
 
+	// A constructor to reconstruct an already existing budget
+
+	Budget(
+		const std::string& budgetId,
+		const std::string& userId,
+		const std::string& name,
+
+		ExpenseCategory category,
+		const long long limit,
+
+		const std::string& startDate,
+		const std::string& endDate,
+
+		const std::string& createdAt,
+		const std::string& updatedAt
+	);
+
 	const std::string& BudgetID() const;
 	const std::string& UserID() const;
 	const std::string& Name() const;

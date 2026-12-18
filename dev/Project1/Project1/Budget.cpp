@@ -20,6 +20,29 @@ Budget::Budget(
 {
 }
 
+Budget::Budget(
+	const std::string& budgetId, 
+	const std::string& userId, 
+	const std::string& name, 
+	ExpenseCategory category, 
+	const long long limit, 
+	const std::string& startDate, 
+	const std::string& endDate, 
+	const std::string& createdAt, 
+	const std::string& updatedAt
+) : 
+	_budgetId(budgetId),
+	_userId(userId),
+	_name(name),
+	_category(category),
+	_limit(limit),
+	_startDate(startDate),
+	_endDate(endDate),
+	_createdAt(createdAt),
+	_updatedAt(updatedAt)
+{
+}
+
 const std::string& Budget::BudgetID() const
 {
 	return _budgetId;

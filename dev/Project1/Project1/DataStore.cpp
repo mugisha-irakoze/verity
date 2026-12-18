@@ -1,7 +1,6 @@
 #include "DataStore.h"
 #include <fstream>
 #include <filesystem>
-#include "Income.h"
 
 void DataStore::Save(const AppData& data)
 {
@@ -10,6 +9,7 @@ void DataStore::Save(const AppData& data)
 	SaveUsers(data.users);
 	SaveGroups(data.groups);
 	SaveTransactions(data.transactions);
+	SaveBudgets(data.budgets);
 }
 
 void DataStore::Load(AppData& data)
@@ -17,6 +17,7 @@ void DataStore::Load(AppData& data)
 	LoadUsers(data.users);
 	LoadGroups(data.groups);
 	LoadTransactions(data.transactions);
+	LoadBudgets(data.budgets);
 }
 
 void DataStore::SaveUsers(const std::vector<User*>& users)
@@ -165,6 +166,7 @@ void DataStore::SaveGroups(const std::vector<Group*>& groups)
 			file.write(invitation.data(), length);
 		}
 	}
+	file.close();
 }
 
 void DataStore::LoadGroups(std::vector<Group*>& groups)
@@ -237,6 +239,7 @@ void DataStore::LoadGroups(std::vector<Group*>& groups)
 			)
 		);
 	}
+	file.close();
 }
 
 void DataStore::SaveTransactions(const std::vector<Transaction*>& transactions)
@@ -405,4 +408,88 @@ void DataStore::LoadTransactions(std::vector<Transaction*>& transactions)
 			);
 		}
 	}
+
+	file.close();
+}
+
+void DataStore::SaveBudgets(const std::vector<Budget*>& budgets)
+{
+	std::filesystem::create_directory("Data");
+
+	std::ofstream file("Data/budgets.dat", std::ios::binary);
+	if (!file)
+		throw std::runtime_error("Unable to open the budget file");
+
+	const uint32_t count = static_cast<uint32_t>(budgets.size());
+	file.write(reinterpret_cast<const char*>(&count), sizeof(count));
+
+	for (const auto* budget : budgets) {
+		const std::string fields[] = {
+			budget->BudgetID(),
+			budget->UserID(),
+			budget->Name(),
+			std::to_string(
+				static_cast<uint32_t>(budget->Category())
+			), // storing expense category as string
+			std::to_string(budget->Limit()),// storing limit as string
+			budget->StartDate(),
+			budget->EndDate(),
+			budget->CreatedAt(),
+			budget->UpdatedAt()
+		};
+
+		for (const auto& field : fields) {
+			const uint32_t length = static_cast<uint32_t>(field.length());
+			file.write(reinterpret_cast<const char*>(&length), sizeof(length));
+			
+			file.write(field.data(), length);
+		}
+	}
+
+	file.close();
+	if (!file)
+		throw std::runtime_error("Failure saving budgets");
+}
+
+void DataStore::LoadBudgets(std::vector<Budget*>& budgets)
+{
+	const std::string path = "Data/budgets.dat";
+	if (!std::filesystem::exists(path))
+		return;
+
+	std::ifstream file(path, std::ios::binary);
+
+	if (!file)
+		throw std::runtime_error("Could not open file for reading");
+
+	// reconstruct the vector
+	uint32_t count{};
+	file.read(reinterpret_cast<char*>(&count), sizeof(count));
+
+	budgets.reserve(count);
+	for (uint32_t i = 0; i < count; i++) {
+		std::string fields[9];
+
+		for (auto& field : fields) {
+			uint32_t length{};
+			file.read(reinterpret_cast<char*>(&length), sizeof(length));
+			field.resize(length);
+			file.read(field.data(), length);
+		}
+
+		budgets.push_back(
+			new Budget(
+				fields[0],
+				fields[1],
+				fields[2],
+				static_cast<ExpenseCategory>(std::stoi(fields[3])),
+				std::stoll(fields[4]),
+				fields[5],
+				fields[6],
+				fields[7],
+				fields[8]
+			)
+		);
+	}
+	file.close();
 }
