@@ -43,6 +43,12 @@
     <Filter Include="Source Files\views">
       <UniqueIdentifier>{54508f87-b170-44fc-80ab-bbe62bdd4a55}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\persistence">
+      <UniqueIdentifier>{b9b06369-c45d-4845-9450-35bbb0d636f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\persistence">
+      <UniqueIdentifier>{dd13ce55-b1fb-489c-8f17-7c023a99b493}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -112,6 +118,15 @@
       <Filter>Source Files\views</Filter>
     </ClCompile>
     <ClCompile Include="GroupTransactionController.cpp">
+      <Filter>Source Files\controllers</Filter>
+    </ClCompile>
+    <ClCompile Include="AppData.cpp">
+      <Filter>Source Files\persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="DataStore.cpp">
+      <Filter>Source Files\persistence</Filter>
+    </ClCompile>
+    <ClCompile Include="AppInfo.cpp">
       <Filter>Source Files\controllers</Filter>
     </ClCompile>
   </ItemGroup>
@@ -187,6 +202,15 @@
     </ClInclude>
     <ClInclude Include="ExpenseView.h">
       <Filter>Header Files\views</Filter>
+    </ClInclude>
+    <ClInclude Include="AppData.h">
+      <Filter>Header Files\persistence</Filter>
+    </ClInclude>
+    <ClInclude Include="DataStore.h">
+      <Filter>Header Files\persistence</Filter>
+    </ClInclude>
+    <ClInclude Include="AppInfo.h">
+      <Filter>Header Files\controllers</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -26,6 +26,23 @@ public:
         const std::string& source
     );
 
+
+    // Reconstruction of an existing income
+
+    Income(
+        const std::string& transactionId,
+        const std::string& userId,
+        const std::string& transactionName,
+        const std::string& transactionDescription,
+        const bool isRecurring,
+        const long long amount,
+        TransactionStatus transactionStatus,
+        const std::string& createdAt,
+        const std::string& updatedAt,
+        IncomeCategory category,
+        const std::string& source
+    );
+
     TransactionType GetTransactionType() const override;
 
     IncomeCategory Category() const;

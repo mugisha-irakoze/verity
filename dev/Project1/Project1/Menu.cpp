@@ -32,6 +32,7 @@ MenuAction Menu::NavigateMenu(const std::string& title, const std::vector<MenuIt
 		// using the selected's children if not emppty
 		if (!selected.children.empty())
 		{
+			Console::ClearScreen();
 			const MenuAction action = NavigateMenu(
 				selected.label,
 				selected.children,
@@ -102,6 +103,7 @@ MenuAction Menu::StartMenu(User* _activeUser)
 			}
 		},
 		{"Logout", MenuAction::Logout},
+		{"Exit", MenuAction::Exit}
 	}; // start meny for authenticated users
 
 	// check if the user in session is avaialble and render the get their choice on the designated menu

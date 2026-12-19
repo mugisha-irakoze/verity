@@ -141,12 +141,15 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="App.cpp" />
+    <ClCompile Include="AppData.cpp" />
+    <ClCompile Include="AppInfo.cpp" />
     <ClCompile Include="AuthController.cpp" />
     <ClCompile Include="AuthView.cpp" />
     <ClCompile Include="Budget.cpp" />
     <ClCompile Include="BudgetController.cpp" />
     <ClCompile Include="BudgetRules.cpp" />
     <ClCompile Include="Console.cpp" />
+    <ClCompile Include="DataStore.cpp" />
     <ClCompile Include="Expense.cpp" />
     <ClCompile Include="ExpenseController.cpp" />
     <ClCompile Include="ExpenseView.cpp" />
@@ -166,12 +169,15 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="App.h" />
+    <ClInclude Include="AppData.h" />
+    <ClInclude Include="AppInfo.h" />
     <ClInclude Include="AuthController.h" />
     <ClInclude Include="AuthView.h" />
     <ClInclude Include="Budget.h" />
     <ClInclude Include="BudgetController.h" />
     <ClInclude Include="BudgetRules.h" />
     <ClInclude Include="Console.h" />
+    <ClInclude Include="DataStore.h" />
     <ClInclude Include="Expense.h" />
     <ClInclude Include="ExpenseController.h" />
     <ClInclude Include="ExpenseView.h" />

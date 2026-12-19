@@ -7,7 +7,7 @@ namespace AuthView {
 	{
 		return {
 			Console::PromptEmail("Email"),
-			Console::PromptPassword("Password")
+			Console::PromptText("Password")
 		};
 	}
 	RegistrationInput PromptRegistration()

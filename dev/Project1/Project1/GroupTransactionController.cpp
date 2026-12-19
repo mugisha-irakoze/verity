@@ -14,7 +14,7 @@ void GroupTransactionController::CreateGroupExpense(const GroupController& group
 {
 	if (_activeUser == nullptr) return;
 
-	Group* group = groupController.SelectedGroup("Select a group", {});
+	Group* group = groupController.SelectedGroup("Select a group");
 
 	const auto input = ExpenseView::PromptExpense();
 
@@ -51,5 +51,7 @@ void GroupTransactionController::CreateGroupExpense(const GroupController& group
 
 		index++;
 	}
+
+	Console::PrintSuccess("A Group Transaction successfully created and the bill splitted");
 
 }

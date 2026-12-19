@@ -21,42 +21,71 @@ void GroupController::CreateGroup()
 	Console::PrintSuccess("Successfully Created Group");
 }
 
-int GroupController::SelectGroup(const std::string& title, const std::vector<Group*>& selectFrom) const
+int GroupController::SelectGroup(
+	const std::string& title,
+	const std::vector<Group*>& selectFrom) const
 {
-	// if a list of groups is empty default to the current groups the user belong in
-	std::vector<Group*> myGroups = selectFrom.empty() ? MyGroups() : selectFrom;
+	if (selectFrom.empty())
+		return -1;
+
 	std::vector<std::string> options;
+	options.reserve(selectFrom.size());
 
-	if (myGroups.empty()) return -1;
-
-	options.reserve(myGroups.size());
-
-	for (const auto& group : myGroups) {
+	for (const auto& group : selectFrom)
+	{
 		options.push_back(group->GroupName());
 	}
 
 	const int choice = Console::PromptChoice(title, options);
 
+	if (choice < 1 ||
+		static_cast<std::size_t>(choice) > selectFrom.size())
+	{
+		return -1;
+	}
+
 	return choice - 1;
 }
 
-Group* GroupController::SelectedGroup(const std::string& title, const std::vector<Group*>& selectFrom) const
+Group* GroupController::SelectedGroup(
+	const std::string& title,
+	const std::vector<Group*>& selectFrom) const
 {
-	std::vector<Group*> myGroups = MyGroups();
 	const int index = SelectGroup(title, selectFrom);
-	return myGroups[index];
+
+	if (index < 0)
+		return nullptr;
+
+	return selectFrom[index];
+}
+
+Group* GroupController::SelectedGroup(
+	const std::string& title) const
+{
+	return SelectedGroup(title, MyGroups());
 }
 
 std::vector<Group*> GroupController::MyGroups() const
 {
-	if (_activeUser == nullptr) return {};
+	if (_activeUser == nullptr)
+		return {};
 
+	// a vector to hold groups the auth user belongs in
 	std::vector<Group*> myGroups;
-	for (const auto& group : _groups) {
-		for (const auto& member : group->Members()) {
-			if (member == _activeUser->UserID()) {
-				myGroups.push_back(group);
-			}
+
+	const std::string& userId = _activeUser->UserID();
+
+	for (const auto& group : _groups)
+	{
+		// guard against nullptr
+		if (group == nullptr)
+			continue;
+
+		const auto& members = group->Members();
+
+		if (std::find(members.begin(),	members.end(), userId) != members.end())
+		{
+			myGroups.push_back(group);
 		}
 	}
 
@@ -65,68 +94,133 @@ std::vector<Group*> GroupController::MyGroups() const
 
 void GroupController::ShowMyGroups(const AuthController& authController) const
 {
-	std::vector<Group*> groups = MyGroups();
+	const auto groups = MyGroups();
 
-	if (groups.empty()) {
-		Console::PrintInfo("You do not belong in any group");
+	if (groups.empty())
+	{
+		Console::PrintInfo(
+			"You are not a member of any group."
+		);
 		return;
 	}
 
-	for (const auto& group : groups) {
-		std::cout << Console::Colorize("Group Name: ", Console::ColorRole::Muted) << Console::Colorize(group->GroupName(), Console::ColorRole::Brand) << "\n";
-		std::cout << Console::Colorize("Members: ", Console::ColorRole::Muted) << group->Members().size() << "\n";
-		for (const auto& userId : group->Members()) {
-			std::cout << authController.GetUserByID(userId)->FullName() << "\n";
+	Console::PrintHeader("Verity - My Groups");
+
+	for (const auto& group : groups)
+	{
+		std::cout << Console::Colorize("Group Name: ",Console::ColorRole::Muted) << Console::Colorize(
+			group->GroupName(),
+			Console::ColorRole::Brand
+		) << '\n';
+
+		std::cout << Console::Colorize("Members: ",	Console::ColorRole::Muted) << group->Members().size() << '\n';
+
+		for (const auto& userId : group->Members())
+		{
+			const auto* user = authController.GetUserByID(userId);
+
+			if (user == nullptr)
+			{
+				std::cout << Console::Colorize("  - Unkown user", Console::ColorRole::Warning) << '\n';
+				continue;
+			}
+
+			std::cout << "  - " << user->FullName();
+
+			if (userId == _activeUser->UserID())
+				std::cout << " (You)";
+
+			std::cout << '\n';
 		}
+
+		std::cout << '\n';
 	}
-	std::cout << "\n\n";
 }
 
 void GroupController::InviteToGroup() const
 {
-	int groupIndex = SelectGroup("Choose group", {});
+	if (_activeUser == nullptr)
+		return;
 
-	if (groupIndex < 0) {
-		Console::PrintInfo("You are not a member of any group");
+	Group* selected = SelectedGroup("Choose a group");
+
+	if (selected == nullptr)
+	{
+		Console::PrintInfo("No group selected or available.");
 		return;
 	}
-	const std::string email = Console::PromptEmail("Enter user email");
+	const std::string email =
+		Console::PromptEmail("Enter user email");
 
-	std::vector<Group*> myGroups = MyGroups();
-	Group* selected = myGroups[groupIndex];
-	
-	if (!Console::PromptConfirm("Are you sure you want to invite a user with email " + email + " this group?")) {
+	if (email == _activeUser->UserEmail())
+	{
+		Console::PrintError("You cannot invite yourself.");
+		return;
+	}
+
+	const auto& invitations = selected->PendingInvitations();
+
+	if (std::find(invitations.begin(),invitations.end(),email) != invitations.end())
+	{
+		Console::PrintError("This user already has a pending invitation.");
+		return;
+	}
+
+	if (!Console::PromptConfirm("Invite " + email + " to " + selected->GroupName() + "?"))
+	{
 		return;
 	}
 
 	selected->AddMember(email);
 
-	Console::PrintSuccess("If the user exist they have been invited, pending join confirmation.");
+	Console::PrintSuccess("Invitation created successfully.");
 }
 
 void GroupController::JoinGroup() const
 {
-	// a vector to accomodate groups the current user is invited in
+	if (_activeUser == nullptr)	return;
+
+	// a vector to hold groups invited to
 	std::vector<Group*> groups;
-	for (const auto& group : _groups) {
-		for (const auto& invitedEmail : group->PendingInvitations()) {
-			if (invitedEmail == _activeUser->UserEmail()) {
-				groups.push_back(group);
-			}
+
+	const std::string& email = _activeUser->UserEmail();
+	const std::string& userId = _activeUser->UserID();
+
+	for (const auto& group : _groups)
+	{
+		if (group == nullptr) continue;
+
+		const auto& invitations = group->PendingInvitations();
+		const auto& members = group->Members();
+
+		// check if the current is a member or is invited
+		const bool isInvited = std::find(invitations.begin(), invitations.end(), email) != invitations.end();
+		const bool isMember = std::find(members.begin(), members.end(),	userId) != members.end();
+
+		if (isInvited && !isMember)
+		{
+			groups.push_back(group);
 		}
 	}
-	if (groups.empty()) {
-		Console::PrintInfo("You were not invited in any group");
+
+	if (groups.empty())
+	{
+		Console::PrintInfo("You have no pending group invitations.");
 		return;
 	}
 
-	int choice = SelectGroup("Choose a group to join", groups);
+	Group* selected = SelectedGroup(
+		"Choose a group to join",
+		groups
+	);
 
-	Group* selected = groups[choice];
+	if (selected == nullptr)
+		return;
 
-	if (!Console::PromptConfirm("Confirm you want to join selected group.")) return;
+	if (!Console::PromptConfirm("Are you sure you want to join " + selected->GroupName() + "?"))
+		return;
 
-	selected->JoinGroup(_activeUser->UserID());
+	selected->JoinGroup(userId, email);
 
-	Console::PrintSuccess("You have successfully Joined the group.");
+	Console::PrintSuccess("You have successfully joined " +	selected->GroupName() + ".");
 }

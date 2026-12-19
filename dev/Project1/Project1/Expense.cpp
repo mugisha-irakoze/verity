@@ -20,6 +20,34 @@ Expense::Expense(
 {
 }
 
+Expense::Expense(
+	const std::string& transactionId, 
+	const std::string& userId, 
+	const std::string& transactionName, 
+	const std::string& transactionDescription, 
+	const bool isRecurring, 
+	const long long amount, 
+	TransactionStatus transactionStatus, 
+	const std::string& createdAt, 
+	const std::string& updatedAt, 
+	ExpenseCategory category, 
+	const std::string& payee
+) :
+	Transaction(
+		transactionId,
+		userId,
+		transactionName, 
+		transactionDescription, 
+		isRecurring, amount, 
+		transactionStatus, 
+		createdAt, 
+		updatedAt), 
+	_category(category), 
+	_payee(payee
+	)
+{
+}
+
 TransactionType Expense::GetTransactionType() const
 {
 	return TransactionType::EXPENSE;

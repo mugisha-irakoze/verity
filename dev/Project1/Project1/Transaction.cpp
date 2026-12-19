@@ -16,6 +16,29 @@ Transaction::Transaction(
 	_transactionStatus = TransactionStatus::COMPLETED;
 }
 
+Transaction::Transaction(
+	const std::string& transactionId, 
+	const std::string& userId, 
+	const std::string& transactionName, 
+	const std::string& transactionDescription, 
+	const bool isRecurring, 
+	const long long amount, 
+	TransactionStatus transactionStatus, 
+	const std::string& createdAt, 
+	const std::string& updatedAt
+) : 
+	_transactionId(transactionId),
+	_userId(userId),
+	_transactionName(transactionName),
+	_transactionDescription(transactionDescription),
+	_isRecurring(isRecurring),
+	_amount(amount),
+	_transactionStatus(transactionStatus),
+	_createdAt(createdAt),
+	_updatedAt(updatedAt)
+{
+}
+
 const std::string& Transaction::UserID() const
 {
 	return _userId;

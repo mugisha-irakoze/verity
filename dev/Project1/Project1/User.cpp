@@ -8,6 +8,23 @@ User::User(const std::string& fullName, const std::string& userEmail, const std:
 {
 }
 
+User::User(
+	const std::string& userId, 
+	const std::string& fullName, 
+	const std::string& userEmail, 
+	const std::string& passwordHash, 
+	const std::string& createdAt, 
+	const std::string& updatedAt
+) : 
+	_userId(userId),
+	_fullName(fullName),
+	_userEmail(userEmail),
+	_password(passwordHash),
+	_createdAt(createdAt),
+	_updatedAt(updatedAt)
+{
+}
+
 const std::string& User::UserID() const
 {
 	return _userId;
@@ -39,6 +56,16 @@ void User::Password(const std::string& password)
 {
 	_password = password;
 	_updatedAt = Helper::NowIsoTimestamp();
+}
+
+std::string User::CreatedAt() const
+{
+	return _createdAt;
+}
+
+std::string User::UpdatedAt() const
+{
+	return _updatedAt;
 }
 
 std::string User::Password() const
