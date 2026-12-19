@@ -71,4 +71,22 @@ My priority before Week 3 is to complete the collaborative finance functionaliti
 
 ### Week 4
 
-My final stand up...
+### Overview
+
+This past week, my primary focus was completing the remaining features of Verity and ensuring that the different modules Integration between all modules and a lot of testing. I worked on data persistence using binary file I/O, finalized group financial management in version 1, and addressed issues identified during testing.
+
+### Project Wrap-Up
+
+Before submitting my final project, I focused on completing data persistence, improving input validation, fixing bugs, and polishing the console interface. I also reviewed the application's overall flow to ensure consistency across its different modules and updated the project documentation.
+
+### Challenges
+
+One of my biggest challenges was implementing data persistence for objects containing dynamically allocated data and interconnected relationships. I overcame this by serializing individual fields, saving some fields as string where possible and converting back on reading and reconstructing objects when loading data. Rather than introducing unnecessary abstractions, I prioritized a functional implementation that could be refactored later.
+
+### Biggest Takeaway
+
+Beyond becoming more comfortable with pointers, memory management, and object-oriented programming in C++, my biggest takeaway was the importance of doing development as a structured engineering process. Using GitHub Issues and Project boards helped me develop better planning habits, manage complexity, and become more intentional about my development decisions.
+
+### Future Development
+
+If I continued developing Verity, I would use modern C++ practices, particularly smart pointers and RAII, improve the persistence architecture, and introduce automated testing. Eventually, I would like to move Verity from the console by introducing a graphical interface, database-backed persistence, and networking capabilities that would allow users to collaborate on group finances across multiple devices in realtime.
