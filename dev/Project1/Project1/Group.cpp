@@ -45,7 +45,7 @@ void Group::RemoveInvitation(const std::string& userEmail)
 {
 	for (size_t i = 0;i < _pendingMembers.size(); i++) {
 		if (_pendingMembers[i] == userEmail) {
-			_members.erase(_members.begin() + i);
+			_pendingMembers.erase(_members.begin() + i);
 			break;
 		}
 	}
@@ -54,7 +54,6 @@ void Group::RemoveInvitation(const std::string& userEmail)
 void Group::JoinGroup(const std::string& userId, const std::string& userEmail)
 {
 	_members.push_back(userId);
-	RemoveInvitation(userEmail);
 	_updatedAt = Helper::NowIsoTimestamp();
 }
 

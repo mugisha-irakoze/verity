@@ -19,6 +19,9 @@ public:
 
 	Group* SelectedGroup(const std::string& title, const std::vector<Group*>& selectFrom) const;
 
+	// An overload that defaults to MyGroups groups
+	Group* SelectedGroup(const std::string& title) const;
+
 	std::vector<Group*> MyGroups() const;
 
 	void ShowMyGroups(const AuthController& authController) const;

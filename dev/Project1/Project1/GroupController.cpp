@@ -59,27 +59,31 @@ Group* GroupController::SelectedGroup(
 	return selectFrom[index];
 }
 
+Group* GroupController::SelectedGroup(
+	const std::string& title) const
+{
+	return SelectedGroup(title, MyGroups());
+}
+
 std::vector<Group*> GroupController::MyGroups() const
 {
 	if (_activeUser == nullptr)
 		return {};
 
+	// a vector to hold groups the auth user belongs in
 	std::vector<Group*> myGroups;
 
 	const std::string& userId = _activeUser->UserID();
 
 	for (const auto& group : _groups)
 	{
+		// guard against nullptr
 		if (group == nullptr)
 			continue;
 
 		const auto& members = group->Members();
 
-		if (std::find(
-			members.begin(),
-			members.end(),
-			userId
-		) != members.end())
+		if (std::find(members.begin(),	members.end(), userId) != members.end())
 		{
 			myGroups.push_back(group);
 		}
@@ -135,49 +139,88 @@ void GroupController::ShowMyGroups(const AuthController& authController) const
 
 void GroupController::InviteToGroup() const
 {
-	int groupIndex = SelectGroup("Choose group", {});
+	if (_activeUser == nullptr)
+		return;
 
-	if (groupIndex < 0) {
-		Console::PrintInfo("You are not a member of any group");
+	Group* selected = SelectedGroup("Choose a group");
+
+	if (selected == nullptr)
+	{
+		Console::PrintInfo("No group selected or available.");
 		return;
 	}
-	const std::string email = Console::PromptEmail("Enter user email");
+	const std::string email =
+		Console::PromptEmail("Enter user email");
 
-	std::vector<Group*> myGroups = MyGroups();
-	Group* selected = myGroups[groupIndex];
-	
-	if (!Console::PromptConfirm("Are you sure you want to invite a user with email " + email + " this group?")) {
+	if (email == _activeUser->UserEmail())
+	{
+		Console::PrintError("You cannot invite yourself.");
+		return;
+	}
+
+	const auto& invitations = selected->PendingInvitations();
+
+	if (std::find(invitations.begin(),invitations.end(),email) != invitations.end())
+	{
+		Console::PrintError("This user already has a pending invitation.");
+		return;
+	}
+
+	if (!Console::PromptConfirm("Invite " + email + " to " + selected->GroupName() + "?"))
+	{
 		return;
 	}
 
 	selected->AddMember(email);
 
-	Console::PrintSuccess("If the user exist they have been invited, pending join confirmation.");
+	Console::PrintSuccess("Invitation created successfully.");
 }
 
 void GroupController::JoinGroup() const
 {
-	// a vector to accomodate groups the current user is invited in
+	if (_activeUser == nullptr)	return;
+
+	// a vector to hold groups invited to
 	std::vector<Group*> groups;
-	for (const auto& group : _groups) {
-		for (const auto& invitedEmail : group->PendingInvitations()) {
-			if (invitedEmail == _activeUser->UserEmail()) {
-				groups.push_back(group);
-			}
+
+	const std::string& email = _activeUser->UserEmail();
+	const std::string& userId = _activeUser->UserID();
+
+	for (const auto& group : _groups)
+	{
+		if (group == nullptr) continue;
+
+		const auto& invitations = group->PendingInvitations();
+		const auto& members = group->Members();
+
+		// check if the current is a member or is invited
+		const bool isInvited = std::find(invitations.begin(), invitations.end(), email) != invitations.end();
+		const bool isMember = std::find(members.begin(), members.end(),	userId) != members.end();
+
+		if (isInvited && !isMember)
+		{
+			groups.push_back(group);
 		}
 	}
-	if (groups.empty()) {
-		Console::PrintInfo("You were not invited in any group");
+
+	if (groups.empty())
+	{
+		Console::PrintInfo("You have no pending group invitations.");
 		return;
 	}
 
-	int choice = SelectGroup("Choose a group to join", groups);
+	Group* selected = SelectedGroup(
+		"Choose a group to join",
+		groups
+	);
 
-	Group* selected = groups[choice];
+	if (selected == nullptr)
+		return;
 
-	if (!Console::PromptConfirm("Confirm you want to join selected group.")) return;
+	if (!Console::PromptConfirm("Are you sure you want to join " + selected->GroupName() + "?"))
+		return;
 
-	selected->JoinGroup(_activeUser->UserID(), _activeUser->UserEmail());
+	selected->JoinGroup(userId, email);
 
-	Console::PrintSuccess("You have successfully Joined the group.");
+	Console::PrintSuccess("You have successfully joined " +	selected->GroupName() + ".");
 }
